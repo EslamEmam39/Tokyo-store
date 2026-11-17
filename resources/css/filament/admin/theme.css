@@ -1,0 +1,51 @@
+@import '../../../../vendor/filafly/brisk/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+.catalog-stat-card {
+    min-height: 112px;
+    overflow: hidden;
+    border: 1px solid #e8e8eb;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 2px 5px rgb(0 0 0 / 4%);
+}
+
+.catalog-stat-card .fi-wi-stats-overview-stat-content {
+    padding: 18px 20px;
+}
+
+.catalog-stat-card .fi-wi-stats-overview-stat-label {
+    color: #70717a;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.catalog-stat-card .fi-wi-stats-overview-stat-value {
+    margin-top: 7px;
+    color: #202124;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.catalog-stat-card .fi-wi-stats-overview-stat-description {
+    margin-top: 5px;
+    color: #70717a;
+    font-size: 0.75rem;
+}
+
+.dark .catalog-stat-card {
+    border-color: #34363c;
+    background: #202126;
+}
+
+.dark .catalog-stat-card .fi-wi-stats-overview-stat-value {
+    color: #f6f6f7;
+}
+
+.dark .catalog-stat-card .fi-wi-stats-overview-stat-label,
+.dark .catalog-stat-card .fi-wi-stats-overview-stat-description {
+    color: #b5b6bd;
+}
