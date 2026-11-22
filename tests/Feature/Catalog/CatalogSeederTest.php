@@ -19,7 +19,8 @@ class CatalogSeederTest extends TestCase
         $variant->update(['stock' => 9]);
         $this->seed(CatalogSeeder::class);
 
-        $this->assertSame(2, Product::count());
+        $this->assertSame(8, Product::count());
+        $this->assertSame(6, Product::where('is_best_seller', true)->where('is_active', true)->count());
         $this->assertSame(3, $product->sizeGuide->entries()->count());
         $this->assertSame(2, $product->variants()->count());
         $this->assertSame(9, $variant->fresh()->stock);

@@ -23,8 +23,15 @@ class ColorResourceTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
         $this->get('/admin/colors/create')->assertOk();
-        Livewire::test(CreateColor::class)->fillForm(['name_en' => 'White', 'name_ar' => 'أبيض', 'code' => 'white'])->call('create')->assertHasNoFormErrors();
+        Livewire::test(CreateColor::class)->fillForm(['name_en' => 'White', 'name_ar' => 'أبيض', 'code' => 'white', 'hex_code' => '#FFFFFF'])->call('create')->assertHasNoFormErrors();
         $this->assertSame('أبيض', Color::where('code', 'white')->firstOrFail()->getTranslation('name', 'ar'));
+        $this->assertSame('#FFFFFF', Color::where('code', 'white')->firstOrFail()->hex_code);
+    }
+
+    public function test_invalid_hex_color_is_rejected(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
+        Livewire::test(CreateColor::class)->fillForm(['name_en' => 'Red', 'name_ar' => 'أحمر', 'code' => 'red', 'hex_code' => 'invalid'])->call('create')->assertHasFormErrors(['hex_code']);
     }
 
     public function test_non_admin_cannot_access_colors(): void

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['name', 'description', 'slug', 'category_id', 'brand_id', 'size_guide_id', 'price_piasters', 'original_price_piasters', 'is_active'])]
+#[Fillable(['name', 'description', 'slug', 'category_id', 'brand_id', 'size_guide_id', 'price_piasters', 'original_price_piasters', 'is_active', 'is_best_seller'])]
 class Product extends Model
 {
     use HasTranslations;
@@ -17,7 +17,7 @@ class Product extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'is_best_seller' => 'boolean'];
     }
 
     public function category(): BelongsTo

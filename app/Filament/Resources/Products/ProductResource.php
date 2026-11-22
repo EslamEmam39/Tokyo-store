@@ -5,24 +5,32 @@ namespace App\Filament\Resources\Products;
 use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
+use App\Filament\Resources\Products\Pages\ViewProduct;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\SizeGuide;
 use App\Models\SizeGuideEntry;
 use Closure;
 use Filament\Actions\EditAction;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ImageColumn;
@@ -37,13 +45,16 @@ class ProductResource extends Resource
 {
     protected static ?string $model = Product::class;
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Catalog';
+    protected static string | \UnitEnum | null $navigationGroup = 'Shop';
+
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cube';
 
     protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            Grid::make(['default' => 1, 'xl' => 2])->schema([
             Section::make('Product details')->columns(2)->schema([
             TextInput::make('name_en')->label('English name')->required()->maxLength(200)->rules([
                 fn (?Product $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
@@ -54,16 +65,15 @@ class ProductResource extends Resource
                 },
             ]),
             TextInput::make('name_ar')->label('Arabic name')->required()->maxLength(255),
-            Textarea::make('description_en')->label('English description'),
-            Textarea::make('description_ar')->label('Arabic description'),
             Select::make('category_id')->label('Category')->options(fn () => Category::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->required()->exists('categories', 'id')->searchable(),
             Select::make('brand_id')->label('Brand')->options(fn () => Brand::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->required()->exists('brands', 'id')->searchable(),
             Toggle::make('is_active')->label('Visible in store')->default(false),
-            ])->columnSpanFull(),
+            Toggle::make('is_best_seller')->label('Show in Best Sellers')->default(false),
+            ]),
             Section::make('Pricing')->description('Prices are entered in piasters; 100 piasters = EGP 1.')->columns(2)->schema([
             TextInput::make('price_piasters')->label('Price (piasters; 100 = EGP 1)')->required()->integer()->minValue(0),
             TextInput::make('original_price_piasters')->label('Original price (piasters)')->integer()->minValue(0)->gte('price_piasters'),
-            ])->columnSpanFull(),
+            ]),
             Section::make('Sizes and inventory')->description('Set the stock separately for each color and size.')->schema([
             Select::make('size_guide_id')->label('Size guide')->options(fn () => SizeGuide::pluck('name', 'id'))->required()->exists('size_guides', 'id')->live()->disabled(fn (?Product $record): bool => $record !== null && $record->variants()->exists())->dehydrated(),
             Repeater::make('variants')->relationship()->mutateRelationshipDataBeforeCreateUsing(function (array $data, Get $get): array {
@@ -75,13 +85,20 @@ class ProductResource extends Resource
                 Select::make('size_guide_entry_id')->label('US size')->options(fn (Get $get) => SizeGuideEntry::where('size_guide_id', $get('../../size_guide_id'))->pluck('us', 'id'))->required()->exists(table: 'size_guide_entries', column: 'id', modifyRuleUsing: fn ($rule, Get $get) => $rule->where('size_guide_id', $get('../../size_guide_id'))),
                 TextInput::make('sku')->required()->maxLength(255)->distinct()->unique(table: 'product_variants', column: 'sku', ignoreRecord: true),
                 TextInput::make('stock')->required()->integer()->minValue(0)->default(0),
-            ])->defaultItems(0),
-            ])->columnSpanFull(),
+            ])->columns(['default' => 1, 'md' => 2])->defaultItems(0),
+            ]),
             Section::make('Product images')->description('Upload images and optionally assign a color.')->schema([
             Repeater::make('images')->relationship()->orderColumn('sort_order')->schema([
                 FileUpload::make('path')->label('Image')->image()->disk('public')->visibility('public')->directory('products')->maxSize(5120)->required(),
                 Select::make('color_id')->label('Color (optional)')->options(fn () => Color::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->exists('colors', 'id'),
             ])->defaultItems(0),
+            ]),
+            Section::make('English description')->schema([
+                RichEditor::make('description_en')->hiddenLabel()->toolbarButtons([['bold', 'italic', 'strike', 'link'], ['h1', 'h2'], ['blockquote', 'codeBlock', 'bulletList', 'orderedList', 'table'], ['undo', 'redo']]),
+            ]),
+            Section::make('Arabic description')->schema([
+                RichEditor::make('description_ar')->hiddenLabel()->toolbarButtons([['bold', 'italic', 'strike', 'link'], ['h1', 'h2'], ['blockquote', 'codeBlock', 'bulletList', 'orderedList', 'table'], ['undo', 'redo']]),
+            ]),
             ])->columnSpanFull(),
         ]);
     }
@@ -101,13 +118,60 @@ class ProductResource extends Resource
             TernaryFilter::make('is_active')->label('Visibility'),
             Filter::make('in_stock')->label('In stock')->query(fn (Builder $query): Builder => $query->whereHas('variants', fn (Builder $query): Builder => $query->where('stock', '>', 0))),
         ])->recordActions([
+            ViewAction::make(),
             EditAction::make(),
             DeleteAction::make()->modalDescription('سيُحذف المنتج وخياراته وسجلات صوره نهائيًا.'),
         ]);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return $schema->components([
+            Grid::make(['default' => 1, 'lg' => 3])->schema([
+            Section::make('Product overview')->description('Names, classification and visibility.')->columns(2)->schema([
+                TextEntry::make('name_en')->label('English name')->state(fn (Product $record): string => $record->getTranslation('name', 'en', false) ?? ''),
+                TextEntry::make('name_ar')->label('Arabic name')->state(fn (Product $record): string => $record->getTranslation('name', 'ar', false) ?? ''),
+                TextEntry::make('brand.name')->label('Brand'),
+                TextEntry::make('category.name')->label('Category'),
+                TextEntry::make('slug')->label('Product URL'),
+                TextEntry::make('is_active')->label('Store visibility')->badge()->formatStateUsing(fn (bool $state): string => $state ? 'Visible' : 'Hidden')->color(fn (bool $state): string => $state ? 'success' : 'gray'),
+                TextEntry::make('sizeGuide.name')->label('Size guide'),
+                TextEntry::make('total_stock')->label('Total stock')->state(fn (Product $record): int => (int) $record->variants()->sum('stock')),
+            ])->columnSpan(['lg' => 2]),
+            Section::make('Product images')->description('Images associated with this product.')->schema([
+                RepeatableEntry::make('images')->schema([
+                    ImageEntry::make('path')->hiddenLabel()->disk('public')->visibility('public')->imageSize(100)
+                        ->action(Action::make('previewImage')
+                            ->modalHeading('Product image')
+                            ->modalSubmitAction(false)
+                            ->modalCancelActionLabel('Close')
+                            ->modalContent(fn (ProductImage $record) => view('filament.products.image-preview', ['path' => $record->path]))),
+                    TextEntry::make('color.name')->label('Color')->badge()->color('gray')->placeholder('All colors'),
+                ])->columns(1)->grid(['default' => 2])->contained(false)->placeholder('No product images yet.'),
+            ])->columnSpan(['lg' => 1]),
+            ])->columnSpanFull(),
+            Section::make('Pricing')->description('Prices in Egyptian pounds.')->columns(2)->schema([
+                TextEntry::make('price_piasters')->label('Price')->money('EGP', divideBy: 100),
+                TextEntry::make('original_price_piasters')->label('Original price')->money('EGP', divideBy: 100)->placeholder('—'),
+            ])->columnSpanFull(),
+            Section::make('Description')->columns(2)->schema([
+                TextEntry::make('description_en')->label('English')->state(fn (Product $record): string => $record->getTranslation('description', 'en', false) ?? '')->html()->placeholder('No description'),
+                TextEntry::make('description_ar')->label('Arabic')->state(fn (Product $record): string => $record->getTranslation('description', 'ar', false) ?? '')->html()->placeholder('No description'),
+            ])->columnSpanFull(),
+            Section::make('Sizes and inventory')->description('Stock for each color and size combination.')->schema([
+                RepeatableEntry::make('variants')->schema([
+                    TextEntry::make('color.name')->label('Color'),
+                    TextEntry::make('sizeGuideEntry.us')->label('US size'),
+                    TextEntry::make('sizeGuideEntry.eu')->label('EU size')->placeholder('—'),
+                    TextEntry::make('sku')->label('SKU'),
+                    TextEntry::make('stock')->label('Stock'),
+                ])->columns(['default' => 2, 'lg' => 5])->placeholder('No color or size options yet.'),
+            ])->columnSpanFull(),
+        ]);
+    }
+
     public static function getPages(): array
     {
-        return ['index' => ListProducts::route('/'), 'create' => CreateProduct::route('/create'), 'edit' => EditProduct::route('/{record}/edit')];
+        return ['index' => ListProducts::route('/'), 'create' => CreateProduct::route('/create'), 'view' => ViewProduct::route('/{record}'), 'edit' => EditProduct::route('/{record}/edit')];
     }
 }

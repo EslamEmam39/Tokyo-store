@@ -30,6 +30,7 @@ class ColorResource extends Resource
             TextInput::make('name_en')->label('English name')->required()->maxLength(255),
             TextInput::make('name_ar')->label('Arabic name')->required()->maxLength(255),
             TextInput::make('code')->label('Color code')->required()->maxLength(255)->unique(ignoreRecord: true),
+            TextInput::make('hex_code')->label('Display color (HEX)')->placeholder('#FF0000')->nullable()->regex('/^#[0-9a-fA-F]{6}$/')->maxLength(7),
         ]);
     }
 

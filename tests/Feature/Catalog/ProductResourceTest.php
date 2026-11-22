@@ -26,6 +26,27 @@ class ProductResourceTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/admin/products')->assertForbidden();
     }
 
+    public function test_product_view_shows_details_and_is_protected(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/shoe.jpg', 'image');
+        Storage::disk('public')->put('products/shoe-side.jpg', 'image');
+        $category = Category::create(['name' => ['en' => 'Sneakers'], 'slug' => 'sneakers']);
+        $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike']);
+        $guide = SizeGuide::create(['name' => 'Men']);
+        $size = $guide->entries()->create(['us' => '8.5', 'eu' => '42']);
+        $color = Color::create(['name' => ['en' => 'White'], 'code' => 'white']);
+        $product = \App\Models\Product::create(['name' => ['en' => 'Air Force', 'ar' => 'إير فورس'], 'description' => ['en' => '<p>Comfortable <strong>shoe</strong></p><script>alert(1)</script>'], 'slug' => 'air-force', 'category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 15000]);
+        $product->variants()->create(['size_guide_id' => $guide->id, 'color_id' => $color->id, 'size_guide_entry_id' => $size->id, 'sku' => 'air-white-8', 'stock' => 3]);
+        $product->images()->create(['path' => 'products/shoe.jpg', 'color_id' => $color->id]);
+        $product->images()->create(['path' => 'products/shoe-side.jpg', 'color_id' => $color->id]);
+
+        $this->actingAs(User::factory()->create())->get('/admin/products/'.$product->id)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => UserRole::Admin]))->get('/admin/products')->assertOk()->assertSee('/admin/products/'.$product->id);
+        $this->get('/admin/products/'.$product->id)
+            ->assertOk()->assertSee('Air Force')->assertSee('إير فورس')->assertSee('<strong>shoe</strong>', false)->assertDontSee('<script>alert(1)</script>', false)->assertSee('air-white-8')->assertSee('8.5')->assertSee(Storage::disk('public')->url('products/shoe.jpg'))->assertSee(Storage::disk('public')->url('products/shoe-side.jpg'))->assertSeeInOrder(['Product overview', 'Product images']);
+    }
+
     public function test_product_table_search_and_stock_filter(): void
     {
         $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes']);
@@ -53,9 +74,12 @@ class ProductResourceTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
         $this->get('/admin/products/create')->assertOk();
         Livewire::test(CreateProduct::class)
-            ->fillForm(['name_en' => 'Running Shoe', 'name_ar' => 'حذاء جري', 'category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 15000, 'is_active' => false, 'variants' => [['color_id' => $color->id, 'size_guide_entry_id' => $entry->id, 'sku' => 'test-42', 'stock' => 3]]])
+            ->fillForm(['name_en' => 'Running Shoe', 'name_ar' => 'حذاء جري', 'description_en' => '<p>A <strong>comfortable</strong> shoe</p>', 'description_ar' => '<p>حذاء <strong>مريح</strong></p>', 'category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 15000, 'is_active' => false, 'is_best_seller' => true, 'variants' => [['color_id' => $color->id, 'size_guide_entry_id' => $entry->id, 'sku' => 'test-42', 'stock' => 3]]])
             ->call('create')->assertHasNoFormErrors();
-        $this->assertDatabaseHas('products', ['slug' => 'running-shoe', 'price_piasters' => 15000]);
+        $this->assertDatabaseHas('products', ['slug' => 'running-shoe', 'price_piasters' => 15000, 'is_best_seller' => true]);
+        $product = \App\Models\Product::where('slug', 'running-shoe')->firstOrFail();
+        $this->assertSame('<p>A <strong>comfortable</strong> shoe</p>', $product->getTranslation('description', 'en'));
+        $this->assertSame('<p>حذاء <strong>مريح</strong></p>', $product->getTranslation('description', 'ar'));
         $this->assertDatabaseHas('product_variants', ['sku' => 'test-42', 'size_guide_id' => $guide->id, 'size_guide_entry_id' => $entry->id, 'stock' => 3]);
     }
 
@@ -77,6 +101,25 @@ class ProductResourceTest extends TestCase
         $this->get('/admin/products/'.$product->id.'/edit')->assertOk();
         $edit = Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()]);
         $this->assertStringContainsString($image->path, json_encode($edit->get('data.images'), JSON_UNESCAPED_SLASHES));
+    }
+
+    public function test_admin_can_replace_an_existing_product_image(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/old.jpg', 'old image');
+        $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes']);
+        $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike']);
+        $guide = SizeGuide::create(['name' => 'Men']);
+        $product = \App\Models\Product::create(['name' => ['en' => 'Shoe', 'ar' => 'حذاء'], 'slug' => 'shoe', 'category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 100]);
+        $image = $product->images()->create(['path' => 'products/old.jpg']);
+        $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm(['images' => ['record-'.$image->id => ['path' => [UploadedFile::fake()->image('replacement.jpg')], 'color_id' => null]]])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertNotSame('products/old.jpg', $image->fresh()->path);
+        Storage::disk('public')->assertExists($image->fresh()->path);
     }
 
     public function test_admin_can_delete_product_and_its_related_records(): void
