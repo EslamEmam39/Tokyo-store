@@ -16,6 +16,9 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
+                bunny('Space Grotesk', {
+                    weights: [700],
+                }),
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
