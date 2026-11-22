@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers\Storefront;
+
+use App\Http\Controllers\Controller;
+use App\Models\Product;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class HomeController extends Controller
+{
+    public function __invoke(): Response
+    {
+        $query = Product::query()
+            ->where('is_active', true)
+            ->whereHas('category', fn ($query) => $query->where('is_active', true))
+            ->whereHas('brand', fn ($query) => $query->where('is_active', true))
+            ->with(['brand', 'category', 'images', 'variants.color']);
+
+        $format = fn ($products) => $products->map(fn (Product $product): array => [
+                'id' => $product->id,
+                'name' => $product->getTranslation('name', app()->getLocale()),
+                'slug' => $product->slug,
+                'brand' => $product->brand->getTranslation('name', app()->getLocale()),
+                'category' => $product->category->getTranslation('name', app()->getLocale()),
+                'price_piasters' => $product->price_piasters,
+                'original_price_piasters' => $product->original_price_piasters,
+                'image_url' => $product->images->first() ? Storage::disk('public')->url($product->images->first()->path) : null,
+                'images' => $product->images->map(fn ($image): array => [
+                    'url' => Storage::disk('public')->url($image->path),
+                    'color_id' => $image->color_id,
+                ]),
+                'colors' => $product->variants->map(fn ($variant) => $variant->color)->unique('id')->values()->map(fn ($color): array => [
+                    'id' => $color->id,
+                    'name' => $color->getTranslation('name', app()->getLocale()),
+                    'hex_code' => $color->hex_code,
+                    'image_url' => ($image = $product->images->firstWhere('color_id', $color->id)) ? Storage::disk('public')->url($image->path) : null,
+                ]),
+            ]);
+
+        return Inertia::render('Welcome', [
+            'newArrivals' => $format((clone $query)->latest('id')->limit(6)->get()),
+            'bestSellers' => $format((clone $query)->where('is_best_seller', true)->latest('id')->limit(6)->get()),
+        ]);
+    }
+}
