@@ -2,9 +2,9 @@
 import { Headphones, ShieldCheck, Truck } from 'lucide-vue-next';
 
 const benefits = [
-    { icon: Truck, title: 'Free shipping', text: 'Orders reach your door in 3-5 working days, with free delivery on larger orders.' },
-    { icon: ShieldCheck, title: 'Secure payment', text: 'Every payment is encrypted, and every pair is checked for authenticity.' },
-    { icon: Headphones, title: 'Customer support', text: 'Our team is here to help with sizing, orders and returns, every day.' },
+    { icon: Truck, title: 'Shipping', text: 'Delivery details will be available when you place your order.' },
+    { icon: ShieldCheck, title: 'Payment', text: 'Payment options will be shown at checkout.' },
+    { icon: Headphones, title: 'Customer support', text: 'We are here to help with your shopping experience.' },
 ];
 </script>
 

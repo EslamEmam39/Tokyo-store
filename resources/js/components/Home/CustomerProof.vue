@@ -2,11 +2,11 @@
 import { BadgeCheck, Star } from 'lucide-vue-next';
 
 export interface ProofItem {
-    image: string; // screenshot of a real customer chat
-    alt: string; // e.g. "WhatsApp chat from a customer in Cairo"
-    platform: string; // "Instagram verified", "WhatsApp order", ...
-    note?: string; // e.g. product name / city
-    theme?: 'light' | 'dark'; // card frame color
+    image: string;
+    alt: string;
+    platform: string;
+    note?: string;
+    theme?: 'light' | 'dark';
 }
 
 withDefaults(

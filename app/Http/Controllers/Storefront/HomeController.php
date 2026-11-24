@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\Category;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,6 +43,11 @@ class HomeController extends Controller
         return Inertia::render('Welcome', [
             'newArrivals' => $format((clone $query)->latest('id')->limit(6)->get()),
             'bestSellers' => $format((clone $query)->where('is_best_seller', true)->latest('id')->limit(6)->get()),
+            'categories' => Category::query()->where('is_active', true)->orderBy('id')->get()->map(fn (Category $category): array => [
+                'name' => $category->getTranslation('name', app()->getLocale()),
+                'href' => route('storefront.categories.show', $category->slug),
+                'image_url' => $category->image ? Storage::disk('public')->url($category->image) : null,
+            ]),
         ]);
     }
 }

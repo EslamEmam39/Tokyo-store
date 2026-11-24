@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowRight } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import ProductCard from '@/components/Catalog/ProductCard.vue';
 import Benefits from '@/components/Home/Benefits.vue';
-import CustomerProof, { type ProofItem } from '@/components/Home/CustomerProof.vue';
 import BestSellers from '@/components/Home/BestSellers.vue';
 import HeroSection from '@/components/Home/HeroSection.vue';
-import Newsletter from '@/components/Home/Newsletter.vue';
-import PromoBanners from '@/components/Home/PromoBanners.vue';
 import ShopByCategory, { type CategoryTile } from '@/components/Home/ShopByCategory.vue';
 import Layout from '@/layouts/Storefront/Layout.vue';
 import type { StorefrontProduct } from '@/types/catalog';
@@ -16,33 +12,10 @@ import type { StorefrontProduct } from '@/types/catalog';
 const props = defineProps<{
     newArrivals: StorefrontProduct[];
     bestSellers: StorefrontProduct[];
-    categories?: CategoryTile[]; // optional: send from the controller (name, href, image_url)
+    categories: CategoryTile[];
 }>();
-
-// Fallback tiles until categories come from the backend.
-const tiles = computed<CategoryTile[]>(
-    () =>
-        props.categories ?? [
-            { name: 'Men', href: '/products?category=men', note: 'Everyday icons & latest silhouettes' },
-            { name: 'Accessories', href: '/products?category=accessories', note: 'Bags, socks & more' },
-            { name: 'Sales', href: '/products?category=sales', note: 'Limited-time offers' },
-            { name: 'Running', href: '/products?category=running', note: 'Built for speed & comfort' },
-            { name: 'Casual', href: '/products?category=casual', note: 'Daily wear, everywhere' },
-        ],
-);
-
-/* New arrivals tabs: ALL + the categories found in the list */
 const activeTab = ref('All');
 const tabs = computed(() => ['All', ...new Set(props.newArrivals.map((p) => p.category))]);
-// Real customer chat screenshots -> put the images in public/images/home/proof/
-const proofs: ProofItem[] = [
-    { image: '/images/home/proof/chat-1.webp', alt: 'Facebook chat from a customer', platform: 'Verified purchase', theme: 'light' },
-    { image: '/images/home/proof/chat-2.webp', alt: 'Messenger chat from a customer', platform: 'Verified purchase', theme: 'light' },
-    { image: '/images/home/proof/chat-3.webp', alt: 'Instagram chat from a customer', platform: 'Verified purchase', theme: 'light' },
-    { image: '/images/home/proof/chat-4.webp', alt: 'WhatsApp chat from a customer', platform: 'WhatsApp order', theme: 'dark' },
-    { image: '/images/home/proof/chat-5.webp', alt: 'Instagram chat from a customer', platform: 'Instagram verified', theme: 'dark' },
-    { image: '/images/home/proof/chat-6.webp', alt: 'WhatsApp chat from a customer', platform: 'WhatsApp order', theme: 'dark' },
-];
 
 const visibleArrivals = computed(() =>
     activeTab.value === 'All' ? props.newArrivals : props.newArrivals.filter((p) => p.category === activeTab.value),
@@ -56,7 +29,7 @@ const visibleArrivals = computed(() =>
         <HeroSection />
         <Benefits />
         <BestSellers :products="bestSellers" />
-        <ShopByCategory :categories="tiles" />
+        <ShopByCategory v-if="categories.length" :categories="categories" />
 
         <section id="new-arrivals" class="arrivals storefront-container">
             <header class="arrivals__head">
@@ -72,9 +45,7 @@ const visibleArrivals = computed(() =>
                             {{ tab }}
                         </button>
                     </div>
-                    <Link href="/products" class="arrivals__all">View all
-                        <ArrowRight :size="13" />
-                    </Link>
+                    <Link href="/products" class="arrivals__all">View all →</Link>
                 </div>
             </header>
 
@@ -84,10 +55,6 @@ const visibleArrivals = computed(() =>
             <p v-else class="store-muted">New arrivals are coming soon.</p>
         </section>
 
-        <CustomerProof :items="proofs" />
-
-        <PromoBanners />
-        <Newsletter />
     </Layout>
 </template>
 

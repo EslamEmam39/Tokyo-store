@@ -8,14 +8,14 @@ withDefaults(
         video: '/videos/home/hero.mp4',
         poster: '/images/home/hero.png',
         shopHref: '#best-sellers',
-        collectionHref: '#shop-by-category',
+        collectionHref: '#new-arrivals',
     },
 );
 
 const stats = [
-    { value: '10,000+', label: 'Happy customers' },
-    { value: '100%', label: 'Authentic guarantee' },
-    { value: '4.9 / 5', label: 'Customer rating' },
+    { value: '—', label: 'Happy customers' },
+    { value: '—', label: 'Authentic guarantee' },
+    { value: '—', label: 'Customer rating' },
 ];
 </script>
 

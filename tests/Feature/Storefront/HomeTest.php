@@ -17,7 +17,7 @@ class HomeTest extends TestCase
 
     public function test_home_shows_only_active_products_from_active_catalog_entries(): void
     {
-        $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true]);
+        $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true, 'image' => 'categories/shoes.jpg']);
         $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike', 'is_active' => true]);
         $guide = SizeGuide::create(['name' => 'Men']);
         $base = ['category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 15000];
@@ -26,6 +26,7 @@ class HomeTest extends TestCase
 
         $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Welcome')
+            ->where('categories.0.image_url', \Illuminate\Support\Facades\Storage::disk('public')->url('categories/shoes.jpg'))
             ->has('newArrivals', 1)
             ->where('newArrivals.0.name', 'Visible')
             ->where('newArrivals.0.price_piasters', 15000)
@@ -69,5 +70,20 @@ class HomeTest extends TestCase
             ->where('bestSellers.0.images.0.color_id', $color->id)
             ->where('bestSellers.0.colors.0.name', 'Red')
             ->where('bestSellers.0.colors.0.image_url', \Illuminate\Support\Facades\Storage::disk('public')->url('products/red.jpg')));
+    }
+
+    public function test_category_page_only_shows_visible_products(): void
+    {
+        $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true]);
+        $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike', 'is_active' => true]);
+        $guide = SizeGuide::create(['name' => 'Men']);
+        $base = ['category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 100];
+        Product::create($base + ['name' => ['en' => 'Visible'], 'slug' => 'visible', 'is_active' => true]);
+        Product::create($base + ['name' => ['en' => 'Hidden'], 'slug' => 'hidden', 'is_active' => false]);
+        $this->get('/categories/shoes')->assertOk()->assertInertia(fn (Assert $page) => $page->component('products/Category')->has('products', 1)->where('products.0.name', 'Visible'));
+        $brand->update(['is_active' => false]);
+        $this->get('/categories/shoes')->assertInertia(fn (Assert $page) => $page->has('products', 0));
+        $category->update(['is_active' => false]);
+        $this->get('/categories/shoes')->assertNotFound();
     }
 }

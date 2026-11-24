@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { BadgeCheck, ChevronDown, Heart, Minus, PenLine, Plus, RotateCcw, Ruler, Share2, ShoppingBag, ThumbsUp, Truck } from 'lucide-vue-next';
+import { ChevronDown, Minus, PenLine, Plus, Ruler, Share2, ShoppingBag, ThumbsUp } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import ProductCard from '@/components/Catalog/ProductCard.vue';
 import Layout from '@/layouts/Storefront/Layout.vue';
 import type { StorefrontProduct } from '@/types/catalog';
 
 interface ProductImage { url: string; color_id: number | null }
-interface Variant { id: number; color_id: number; color: string; hex_code: string; size_id: number; us: string; stock: number }
+interface Variant { id: number; color_id: number; color: string; hex_code: string | null; size_id: number; us: string; stock: number }
 interface SizeRow { us: string; uk: string; eu: string; cm: string }
 interface Product {
     name: string; description: string; slug: string; brand: string; category: string;
@@ -19,18 +19,17 @@ interface ReviewsData { average: number; count: number; distribution: Record<1 |
 
 const props = defineProps<{
     product: Product;
-    related?: StorefrontProduct[]; // "You might also like"
-    reviews?: ReviewsData; // optional until the reviews backend exists
-    details?: string[]; // optional bullet list for "Product details"
+    related?: StorefrontProduct[];
+    reviews?: ReviewsData;
+    details?: string[];
 }>();
 
 const page = usePage();
 const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 });
 const formatPrice = (piasters: number) => money.format(piasters / 100);
 
-/* ---------- Colors ---------- */
 const colors = computed(() => {
-    const seen = new Map<number, { id: number; name: string; hex: string; image: string | null; inStock: boolean }>();
+    const seen = new Map<number, { id: number; name: string; hex: string | null; image: string | null; inStock: boolean }>();
     for (const v of props.product.variants) {
         const existing = seen.get(v.color_id);
         if (existing) existing.inStock ||= v.stock > 0;
@@ -43,14 +42,11 @@ const colors = computed(() => {
     }
     return [...seen.values()];
 });
-
-// ?color=ID from the product card, then first in-stock color, then first color.
 const requestedColor = Number(new URL(page.url, 'http://localhost').searchParams.get('color'));
 const initialColor = colors.value.find((c) => c.id === requestedColor) ?? colors.value.find((c) => c.inStock) ?? colors.value[0];
 const selectedColorId = ref<number | null>(initialColor?.id ?? null);
 const selectedColor = computed(() => colors.value.find((c) => c.id === selectedColorId.value));
 
-/* ---------- Sizes ---------- */
 const sizes = computed(() => props.product.variants.filter((v) => v.color_id === selectedColorId.value));
 const selectedVariantId = ref<number | null>(null);
 const selectedVariant = computed(() => sizes.value.find((v) => v.id === selectedVariantId.value) ?? null);
@@ -63,7 +59,6 @@ const changeQty = (delta: number) => {
 };
 const showSizeGuide = ref(false);
 
-/* ---------- Gallery ---------- */
 const gallery = computed(() => {
     const matched = props.product.images.filter((i) => i.color_id === null || i.color_id === selectedColorId.value);
     return matched.length ? matched : props.product.images;
@@ -72,21 +67,11 @@ const activeImageIndex = ref(0);
 watch(gallery, () => (activeImageIndex.value = 0));
 const activeImage = computed(() => gallery.value[activeImageIndex.value]);
 
-/* ---------- Price ---------- */
 const hasDiscount = computed(() => props.product.original_price_piasters !== null && props.product.original_price_piasters > props.product.price_piasters);
 const discountPercent = computed(() =>
     hasDiscount.value ? Math.round((1 - props.product.price_piasters / props.product.original_price_piasters!) * 100) : 0,
 );
-const canAdd = computed(() => selectedVariant.value !== null && selectedVariant.value.stock > 0);
 
-function addToCart() {
-    if (!canAdd.value) return;
-    // TODO: router.post('/cart', { variant_id: selectedVariant.value!.id, quantity: qty.value })
-    console.log('add to cart', selectedVariant.value!.id, qty.value);
-}
-
-/* ---------- Wishlist / share ---------- */
-const wished = ref(false); // TODO: connect to the wishlist endpoint
 const shared = ref(false);
 async function share() {
     const url = window.location.href;
@@ -98,7 +83,6 @@ async function share() {
     }
 }
 
-/* ---------- Reviews ---------- */
 const distributionRows = computed(() => {
     if (!props.reviews) return [];
     const total = Math.max(props.reviews.count, 1);
@@ -118,7 +102,7 @@ const distributionRows = computed(() => {
             </nav>
 
             <div class="pd__grid">
-                <!-- Gallery -->
+
                 <section class="pd__gallery" aria-label="Product images">
                     <ul v-if="gallery.length > 1" class="pd__thumbs">
                         <li v-for="(image, index) in gallery" :key="image.url">
@@ -134,11 +118,6 @@ const distributionRows = computed(() => {
                             :alt="`${product.name} - ${selectedColor?.name ?? ''}`" />
                         <span v-if="hasDiscount" class="pd__badge">-{{ discountPercent }}% off</span>
                         <div class="pd__tools">
-                            <button type="button" :aria-pressed="wished" aria-label="Add to wishlist"
-                                @click="wished = !wished">
-                                <Heart :size="15" :fill="wished ? '#e7000b' : 'none'"
-                                    :color="wished ? '#e7000b' : 'currentColor'" />
-                            </button>
                             <button type="button" :aria-label="shared ? 'Link copied' : 'Share'" @click="share">
                                 <Share2 :size="15" />
                             </button>
@@ -146,7 +125,6 @@ const distributionRows = computed(() => {
                     </div>
                 </section>
 
-                <!-- Info -->
                 <section class="pd__info">
                     <p class="pd__meta">{{ product.brand }} · {{ product.category }}</p>
                     <h1>{{ product.name }}</h1>
@@ -161,7 +139,6 @@ const distributionRows = computed(() => {
                     <p class="pd__price">
                         <strong>{{ formatPrice(product.price_piasters) }}</strong>
                         <del v-if="hasDiscount">{{ formatPrice(product.original_price_piasters!) }}</del>
-                        <small>Tax calculated at checkout</small>
                     </p>
 
                     <hr />
@@ -175,8 +152,9 @@ const distributionRows = computed(() => {
                             <button v-for="color in colors" :key="color.id" type="button" :title="color.name"
                                 :aria-label="color.name" :aria-pressed="color.id === selectedColorId"
                                 :class="{ 'is-active': color.id === selectedColorId, 'is-out': !color.inStock }"
-                                :style="{ backgroundColor: color.hex }" @click="selectedColorId = color.id">
+                                :style="color.hex ? { backgroundColor: color.hex } : undefined" @click="selectedColorId = color.id">
                                 <img v-if="color.image" :src="color.image" alt="" />
+                                <span v-else-if="!color.hex">{{ color.name }}</span>
                             </button>
                         </div>
                     </fieldset>
@@ -233,24 +211,12 @@ const distributionRows = computed(() => {
                                 <Plus :size="12" />
                             </button>
                         </div>
-                        <button type="button" class="pd__add" :disabled="!canAdd" @click="addToCart">
+                        <button type="button" class="pd__add" disabled>
                             <ShoppingBag :size="14" />
-                            {{ canAdd ? `Add to cart · ${formatPrice(product.price_piasters * qty)}` : 'Select a size'
-                            }}
+                            Cart coming soon
                         </button>
                     </div>
 
-                    <ul class="pd__perks">
-                        <li>
-                            <Truck :size="13" /> Free shipping on larger orders
-                        </li>
-                        <li>
-                            <RotateCcw :size="13" /> 30-day hassle-free return policy
-                        </li>
-                        <li>
-                            <BadgeCheck :size="13" /> 100% guaranteed authentic
-                        </li>
-                    </ul>
 
                     <details v-if="product.description" class="pd__acc" open>
                         <summary>Product description
@@ -269,7 +235,6 @@ const distributionRows = computed(() => {
                 </section>
             </div>
 
-            <!-- Reviews -->
             <section v-if="reviews" id="reviews" class="pd__reviews">
                 <div class="pd__summary">
                     <div class="pd__score">
@@ -286,7 +251,7 @@ const distributionRows = computed(() => {
                         </li>
                     </ul>
                     <div class="pd__write">
-                        <!-- TODO: open the review form -->
+
                         <button type="button" class="sf-btn sf-btn--dark">
                             <PenLine :size="13" /> Write a review
                         </button>
@@ -318,11 +283,9 @@ const distributionRows = computed(() => {
                 </ul>
             </section>
 
-            <!-- Related -->
             <section v-if="related?.length" class="pd__related">
                 <header>
                     <h2>You might also like</h2>
-                    <Link href="/products" class="pd__link">View more →</Link>
                 </header>
                 <div class="pd__related-grid">
                     <ProductCard v-for="item in related" :key="item.id" :product="item" />
@@ -361,7 +324,6 @@ const distributionRows = computed(() => {
     align-items: start;
 }
 
-/* gallery */
 .pd__gallery {
     display: flex;
     gap: 12px;
@@ -442,7 +404,6 @@ const distributionRows = computed(() => {
     cursor: pointer;
 }
 
-/* info */
 .pd__meta {
     margin: 0 0 6px;
     font-family: var(--sf-font-mono);
@@ -796,7 +757,6 @@ legend b {
     padding-inline-start: 28px;
 }
 
-/* stars */
 .stars {
     display: inline-block;
     font-size: 12px;
@@ -816,7 +776,6 @@ legend b {
     font-size: 15px;
 }
 
-/* reviews */
 .pd__reviews {
     max-width: 780px;
     margin: 56px auto 0;
@@ -983,7 +942,6 @@ h2 {
     cursor: pointer;
 }
 
-/* related */
 .pd__related {
     margin-top: 56px;
     padding-top: 40px;

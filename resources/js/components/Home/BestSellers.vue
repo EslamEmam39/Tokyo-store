@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { ArrowRight } from 'lucide-vue-next';
 import ProductCard from '@/components/Catalog/ProductCard.vue';
+import { Link } from '@inertiajs/vue3';
 import type { StorefrontProduct } from '@/types/catalog';
 
-withDefaults(defineProps<{ products: StorefrontProduct[]; viewAllHref?: string }>(), { viewAllHref: '/products' });
+defineProps<{ products: StorefrontProduct[] }>();
 </script>
 
 <template>
@@ -12,14 +11,11 @@ withDefaults(defineProps<{ products: StorefrontProduct[]; viewAllHref?: string }
         <header class="best__head">
             <div>
                 <p class="sf-eyebrow">
-                    Most wanted · Top rated · This week
-                    <span class="best__tag">Special discounts</span>
+                    Selected for you
                 </p>
                 <h2 class="sf-title">Best sellers</h2>
             </div>
-            <Link :href="viewAllHref" class="best__all">View all
-                <ArrowRight :size="13" />
-            </Link>
+            <Link href="/products" class="best__all">View all →</Link>
         </header>
 
         <div v-if="products.length" class="product-grid">

@@ -26,8 +26,8 @@ defineProps<{ categories: CategoryTile[] }>();
 
             <ul class="cats__grid">
                 <li v-for="category in categories" :key="category.name">
-                    <Link :href="category.href" class="tile"
-                        :style="category.image_url ? { backgroundImage: `url(${category.image_url})` } : undefined">
+                    <Link :href="category.href" class="tile">
+                        <span class="tile__image" :style="{ backgroundImage: `url('${category.image_url || '/images/home/hero.png'}')` }" />
                         <span class="tile__body">
                             <small v-if="category.note">{{ category.note }}</small>
                             <strong>{{ category.name }}</strong>
@@ -74,21 +74,32 @@ defineProps<{ categories: CategoryTile[] }>();
 }
 
 .tile {
+    position: relative;
     display: flex;
     align-items: flex-end;
     aspect-ratio: 1 / 0.95;
-    background: #2a2a2a center / cover;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #2a2a2a;
     color: #fff;
     text-decoration: none;
 }
 
+.tile__image {
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat;
+    transition: transform 600ms ease;
+}
+
 .tile__body {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 6px;
     width: 100%;
-    padding: 14px;
-    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.75));
+    padding: 24px;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.85));
 }
 
 small {
@@ -101,7 +112,7 @@ small {
 
 strong {
     font-family: var(--sf-font-display);
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 900;
     text-transform: uppercase;
 }
@@ -110,7 +121,17 @@ strong {
     align-self: flex-start;
     padding: 6px 10px;
     font-size: 9px;
+    transition: background-color 200ms ease, color 200ms ease;
 }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tile:hover .tile__image { transform: scale(1.08); }
+    .tile:hover .tile__btn { background: var(--sf-red); color: #fff; }
+}
+
+.tile:focus-visible { outline: 3px solid var(--sf-yellow); outline-offset: 3px; }
+.tile:focus-visible .tile__btn { background: var(--sf-red); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .tile__image, .tile__btn { transition: none; } }
 
 @media (max-width: 700px) {
     .cats {

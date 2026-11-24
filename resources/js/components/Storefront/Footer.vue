@@ -1,20 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 
-// TODO: replace the hrefs with your real routes.
 const columns = [
-    { title: 'Shop', links: ['New In', 'Men', 'Women', 'Kids', 'Brands', 'Accessories', 'Sale'] },
-    { title: 'Customer care', links: ['Contact Us', 'Shipping & Delivery', 'Returns & Exchanges', 'Size Guide', 'Track Order', 'FAQ'] },
-    { title: 'Company', links: ['About Us', 'Our Stores', 'Careers', 'Sustainability', 'Press'] },
-    { title: 'Help', links: ['Help & FAQ', 'Payment Options', 'Gift Cards'] },
+    { title: 'Shop', links: [{ label: 'New In', href: '/#new-arrivals' }, { label: 'Best Sellers', href: '/#best-sellers' }] },
 ];
-const socials = [
-    { label: 'Instagram', text: 'IG' },
-    { label: 'Facebook', text: 'f' },
-    { label: 'TikTok', text: 'TK' },
-    { label: 'YouTube', text: 'YT' },
-];
-const payments = ['VISA', 'MasterCard', 'PayPal', 'Apple Pay', 'Afterpay'];
 const year = new Date().getFullYear();
 </script>
 
@@ -27,18 +16,13 @@ const year = new Date().getFullYear();
                     <span><strong>TOKYO</strong><small>Brand shoes</small></span>
                 </Link>
                 <p>Step up your style. Own every step. We engineer and curate premium sneakers for culture, court, and street.</p>
-                <ul class="footer__social">
-                    <li v-for="social in socials" :key="social.label">
-                        <a href="#" :aria-label="social.label">{{ social.text }}</a>
-                    </li>
-                </ul>
             </div>
 
             <nav v-for="column in columns" :key="column.title" class="footer__col" :aria-label="column.title">
                 <h3>{{ column.title }}</h3>
                 <ul>
-                    <li v-for="link in column.links" :key="link">
-                        <Link href="#">{{ link }}</Link>
+                    <li v-for="link in column.links" :key="link.label">
+                        <Link :href="link.href">{{ link.label }}</Link>
                     </li>
                 </ul>
             </nav>
@@ -46,12 +30,6 @@ const year = new Date().getFullYear();
 
         <div class="storefront-container footer__bottom">
             <p>© {{ year }} Step Up Footwear. All rights reserved.</p>
-            <div class="footer__pay">
-                <span class="footer__pay-label">Accepted payments:</span>
-                <ul>
-                    <li v-for="payment in payments" :key="payment">{{ payment }}</li>
-                </ul>
-            </div>
         </div>
     </footer>
 </template>

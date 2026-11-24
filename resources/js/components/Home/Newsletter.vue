@@ -5,7 +5,6 @@ import { Mail } from 'lucide-vue-next';
 const form = useForm({ email: '' });
 
 function submit() {
-    // TODO: point this to your newsletter route
     form.post('/newsletter', { preserveScroll: true, onSuccess: () => form.reset() });
 }
 </script>

@@ -2,14 +2,12 @@
 
 namespace Tests\Feature\Storefront;
 
-use App\Http\Controllers\Storefront\ProductController;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Product;
 use App\Models\SizeGuide;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -19,8 +17,6 @@ class ProductDetailsTest extends TestCase
 
     public function test_product_details_include_color_size_stock_and_sanitized_description(): void
     {
-        config(['inertia.testing.ensure_pages_exist' => false]);
-        Route::get('/test-product/{slug}', [ProductController::class, 'show']);
         $category = Category::create(['name' => ['en' => 'Sneakers'], 'slug' => 'sneakers', 'is_active' => true]);
         $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike', 'is_active' => true]);
         $guide = SizeGuide::create(['name' => 'Men']);
@@ -30,7 +26,7 @@ class ProductDetailsTest extends TestCase
         $product->variants()->create(['size_guide_id' => $guide->id, 'color_id' => $color->id, 'size_guide_entry_id' => $size->id, 'sku' => 'RED-8', 'stock' => 3]);
         $product->images()->create(['path' => 'products/red.jpg', 'color_id' => $color->id]);
 
-        $this->get('/test-product/shoe')->assertOk()->assertInertia(fn (Assert $page) => $page
+        $this->get('/products/shoe')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('products/Show')
             ->where('product.description', '<p>Comfortable</p>')
             ->where('product.variants.0.color', 'Red')
@@ -40,12 +36,12 @@ class ProductDetailsTest extends TestCase
             ->where('product.images.0.color_id', $color->id));
 
         $product->update(['is_active' => false]);
-        $this->get('/test-product/shoe')->assertNotFound();
+        $this->get('/products/shoe')->assertNotFound();
         $product->update(['is_active' => true]);
         $category->update(['is_active' => false]);
-        $this->get('/test-product/shoe')->assertNotFound();
+        $this->get('/products/shoe')->assertNotFound();
         $category->update(['is_active' => true]);
         $brand->update(['is_active' => false]);
-        $this->get('/test-product/shoe')->assertNotFound();
+        $this->get('/products/shoe')->assertNotFound();
     }
 }
