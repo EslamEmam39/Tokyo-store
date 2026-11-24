@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowRight } from 'lucide-vue-next';
+import { ArrowRight, Sparkles, Zap } from 'lucide-vue-next';
 
-withDefaults(defineProps<{ shopHref?: string; joinHref?: string; leftImage?: string; rightImage?: string }>(), {
+withDefaults(defineProps<{ shopHref?: string; leftImage?: string; rightImage?: string }>(), {
     shopHref: '/products',
-    joinHref: '/register',
-    leftImage: '/images/promo-1.jpg',
-    rightImage: '/images/promo-2.jpg',
+    leftImage: '/images/home/image1.png',
+    rightImage: '/images/home/image.png',
 });
 </script>
 
@@ -15,10 +14,9 @@ withDefaults(defineProps<{ shopHref?: string; joinHref?: string; leftImage?: str
         <div class="storefront-container promo__grid">
             <article class="card" :style="{ backgroundImage: `url(${leftImage})` }">
                 <div class="card__body">
-                    <p class="card__label card__label--red">Limited drop</p>
+                    <p class="card__label card__label--red"><Zap :size="14" /> Limited drop</p>
                     <h3>Exclusive styles. Limited quantities.</h3>
-                    <p class="card__text">Rare colorways and collaborations that sell out fast, so grab your pair before
-                        it's gone.</p>
+                    <p class="card__text">Explore our collection of sneakers and discover your next pair.</p>
                     <Link :href="shopHref" class="sf-btn sf-btn--red">Shop now
                         <ArrowRight :size="12" />
                     </Link>
@@ -26,13 +24,12 @@ withDefaults(defineProps<{ shopHref?: string; joinHref?: string; leftImage?: str
             </article>
             <article class="card" :style="{ backgroundImage: `url(${rightImage})` }">
                 <div class="card__body">
-                    <p class="card__label card__label--yellow">Join the Step Up club</p>
-                    <h3>Step into exclusivity. Your style. Your status.</h3>
-                    <p class="card__text">Members get early access to drops, private sales and perks that go beyond the
-                        shoebox.</p>
-                    <Link :href="joinHref" class="sf-btn sf-btn--light">Join now
+                    <p class="card__label card__label--yellow"><Sparkles :size="14" /> Join the club</p>
+                    <h3>Get rewards. Early access. Exclusive perks.</h3>
+                    <p class="card__text">Our membership experience is coming soon.</p>
+                    <button type="button" class="sf-btn sf-btn--light card__disabled" disabled>Coming soon
                         <ArrowRight :size="12" />
-                    </Link>
+                    </button>
                 </div>
             </article>
         </div>
@@ -48,25 +45,32 @@ withDefaults(defineProps<{ shopHref?: string; joinHref?: string; leftImage?: str
 .promo__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 32px;
 }
 
 .card {
     background: #222 center / cover;
     color: #fff;
+    border: 1px solid #303030;
+    border-radius: 4px;
+    overflow: hidden;
 }
 
 .card__body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-    min-height: 260px;
-    padding: 32px;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.35));
+    justify-content: flex-end;
+    gap: 16px;
+    min-height: 416px;
+    padding: 40px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.5));
 }
 
 .card__label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin: 0;
     font-family: var(--sf-font-mono);
     font-size: 9px;
@@ -87,7 +91,7 @@ h3 {
     max-width: 340px;
     margin: 0;
     font-family: var(--sf-font-display);
-    font-size: 24px;
+    font-size: clamp(26px, 2.6vw, 36px);
     font-weight: 900;
     line-height: 1.1;
     text-transform: uppercase;
@@ -96,9 +100,14 @@ h3 {
 .card__text {
     max-width: 340px;
     margin: 0 0 8px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.7);
+}
+
+.card__disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
 }
 
 @media (max-width: 700px) {
@@ -108,9 +117,11 @@ h3 {
 
     .promo__grid {
         grid-template-columns: 1fr;
+        gap: 16px;
     }
 
     .card__body {
+        min-height: 320px;
         padding: 24px;
     }
 }

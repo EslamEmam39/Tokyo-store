@@ -4,7 +4,10 @@ import { computed, ref } from 'vue';
 import ProductCard from '@/components/Catalog/ProductCard.vue';
 import Benefits from '@/components/Home/Benefits.vue';
 import BestSellers from '@/components/Home/BestSellers.vue';
+import CustomerProof, { type ProofItem } from '@/components/Home/CustomerProof.vue';
 import HeroSection from '@/components/Home/HeroSection.vue';
+import Newsletter from '@/components/Home/Newsletter.vue';
+import PromoBanners from '@/components/Home/PromoBanners.vue';
 import ShopByCategory, { type CategoryTile } from '@/components/Home/ShopByCategory.vue';
 import Layout from '@/layouts/Storefront/Layout.vue';
 import type { StorefrontProduct } from '@/types/catalog';
@@ -13,6 +16,7 @@ const props = defineProps<{
     newArrivals: StorefrontProduct[];
     bestSellers: StorefrontProduct[];
     categories: CategoryTile[];
+    customerProofs: ProofItem[];
 }>();
 const activeTab = ref('All');
 const tabs = computed(() => ['All', ...new Set(props.newArrivals.map((p) => p.category))]);
@@ -54,6 +58,10 @@ const visibleArrivals = computed(() =>
             </div>
             <p v-else class="store-muted">New arrivals are coming soon.</p>
         </section>
+
+        <CustomerProof :items="customerProofs" />
+        <PromoBanners />
+        <Newsletter />
 
     </Layout>
 </template>
