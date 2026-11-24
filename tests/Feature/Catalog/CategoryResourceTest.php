@@ -8,12 +8,25 @@ use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class CategoryResourceTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_can_upload_a_category_image(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
+        Livewire::test(CreateCategory::class)
+            ->fillForm(['name_en' => 'Shoes', 'name_ar' => 'أحذية', 'image' => [UploadedFile::fake()->image('shoes.jpg')]])
+            ->call('create')->assertHasNoFormErrors();
+        $category = Category::where('slug', 'shoes')->firstOrFail();
+        Storage::disk('public')->assertExists($category->image);
+    }
 
     public function test_non_admin_cannot_open_categories(): void
     {

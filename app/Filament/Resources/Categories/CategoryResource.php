@@ -9,6 +9,7 @@ use App\Models\Category;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -41,6 +42,7 @@ class CategoryResource extends Resource
                 },
             ]),
             TextInput::make('name_ar')->label('Arabic name')->required()->maxLength(255),
+            FileUpload::make('image')->label('Category image')->image()->disk('public')->visibility('public')->directory('categories')->maxSize(5120),
             Toggle::make('is_active')->default(true),
         ]);
     }

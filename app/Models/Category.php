@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['name', 'slug', 'is_active'])]
+#[Fillable(['name', 'slug', 'is_active', 'image'])]
 class Category extends Model
 {
     use HasTranslations;
