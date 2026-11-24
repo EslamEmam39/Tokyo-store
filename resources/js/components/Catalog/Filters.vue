@@ -3,11 +3,11 @@ import { Link, router } from '@inertiajs/vue3';
 import { reactive, ref, watch } from 'vue';
 
 type Option = { name: string; slug: string };
-type Filters = { search?: string; category?: string; brand?: string; color?: number; size?: string; min_price?: number; max_price?: number; in_stock?: boolean | string; sort?: string };
+type Filters = { search?: string; category?: string; brand?: string; color?: number; size?: string; min_price?: number; max_price?: number; in_stock?: boolean | string; sale?: boolean | string; best_sellers?: boolean | string; sort?: string };
 const props = withDefaults(defineProps<{ filters: Filters; categories: Option[]; brands: Option[]; colors: { id: number; name: string }[]; action?: string }>(), { action: '/products' });
 const open = ref(false);
 const advanced = ref(false);
-const defaults = () => ({ search: props.filters.search ?? '', category: props.filters.category ?? '', brand: props.filters.brand ?? '', color: props.filters.color ?? '', size: props.filters.size ?? '', min_price: props.filters.min_price ?? '', max_price: props.filters.max_price ?? '', in_stock: !!Number(props.filters.in_stock), sort: props.filters.sort ?? 'newest' });
+const defaults = () => ({ search: props.filters.search ?? '', category: props.filters.category ?? '', brand: props.filters.brand ?? '', color: props.filters.color ?? '', size: props.filters.size ?? '', min_price: props.filters.min_price ?? '', max_price: props.filters.max_price ?? '', in_stock: !!Number(props.filters.in_stock), sale: props.filters.sale ?? '', best_sellers: props.filters.best_sellers ?? '', sort: props.filters.sort ?? 'newest' });
 const form = reactive(defaults());
 watch(() => props.filters, () => Object.assign(form, defaults()));
 function apply() {

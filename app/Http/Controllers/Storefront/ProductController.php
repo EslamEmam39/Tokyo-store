@@ -26,6 +26,8 @@ class ProductController extends Controller
             'min_price' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'max_price' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'in_stock' => ['nullable', 'boolean'],
+            'sale' => ['nullable', 'boolean'],
+            'best_sellers' => ['nullable', 'boolean'],
             'sort' => ['nullable', 'in:newest,price_low,price_high'],
         ]);
 
@@ -39,6 +41,8 @@ class ProductController extends Controller
         }
         if (! empty($filters['category'])) $query->whereHas('category', fn ($q) => $q->where('slug', $filters['category']));
         if (! empty($filters['brand'])) $query->whereHas('brand', fn ($q) => $q->where('slug', $filters['brand']));
+        if (! empty($filters['sale'])) $query->whereColumn('original_price_piasters', '>', 'price_piasters');
+        if (! empty($filters['best_sellers'])) $query->where('is_best_seller', true);
         if (isset($filters['min_price'])) $query->where('price_piasters', '>=', (int) round($filters['min_price'] * 100));
         if (isset($filters['max_price'])) $query->where('price_piasters', '<=', (int) round($filters['max_price'] * 100));
         if (! empty($filters['color']) || ! empty($filters['size']) || ! empty($filters['in_stock'])) {

@@ -5,10 +5,19 @@ namespace App\Filament\Resources\Products\Pages;
 use App\Filament\Resources\Products\ProductResource;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Str;
+use App\Events\Newsletter\ProductAnnouncementRequested;
 
 class CreateProduct extends CreateRecord
 {
     protected static string $resource = ProductResource::class;
+
+    protected function afterCreate(): void
+    {
+        if ($this->data['send_newsletter'] ?? false) {
+            event(new ProductAnnouncementRequested($this->record->id, (string) Str::uuid()));
+            $this->data['send_newsletter'] = false;
+        }
+    }
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {

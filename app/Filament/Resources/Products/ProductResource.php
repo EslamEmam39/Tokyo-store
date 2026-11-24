@@ -24,6 +24,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Checkbox;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -69,6 +70,13 @@ class ProductResource extends Resource
             Select::make('brand_id')->label('Brand')->options(fn () => Brand::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->required()->exists('brands', 'id')->searchable(),
             Toggle::make('is_active')->label('Visible in store')->default(false),
             Toggle::make('is_best_seller')->label('Show in Best Sellers')->default(false),
+            Checkbox::make('send_newsletter')->label('Send email to subscribers')->default(false)->dehydrated(false)->rules([
+                fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                    if ($value && (! $get('is_active') || ! Brand::whereKey($get('brand_id'))->where('is_active', true)->exists() || ! Category::whereKey($get('category_id'))->where('is_active', true)->exists())) {
+                        $fail('The product, brand and category must be visible before sending.');
+                    }
+                },
+            ])->columnSpanFull(),
             ]),
             Section::make('Pricing')->description('Prices are entered in piasters; 100 piasters = EGP 1.')->columns(2)->schema([
             TextInput::make('price_piasters')->label('Price (piasters; 100 = EGP 1)')->required()->integer()->minValue(0),

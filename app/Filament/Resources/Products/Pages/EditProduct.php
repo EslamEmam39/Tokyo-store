@@ -6,10 +6,19 @@ use App\Filament\Resources\Products\ProductResource;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Actions\DeleteAction;
 use Illuminate\Support\Str;
+use App\Events\Newsletter\ProductAnnouncementRequested;
 
 class EditProduct extends EditRecord
 {
     protected static string $resource = ProductResource::class;
+
+    protected function afterSave(): void
+    {
+        if ($this->data['send_newsletter'] ?? false) {
+            event(new ProductAnnouncementRequested($this->record->id, (string) Str::uuid()));
+            $this->data['send_newsletter'] = false;
+        }
+    }
 
     protected function getHeaderActions(): array
     {

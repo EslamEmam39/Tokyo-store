@@ -7,9 +7,10 @@ import Layout from '@/layouts/Storefront/Layout.vue';
 import type { StorefrontProduct } from '@/types/catalog';
 
 type Option = { name: string; slug: string };
-type Filters = { search?: string; category?: string; brand?: string; color?: number; size?: string; min_price?: number; max_price?: number; in_stock?: boolean | string; sort?: string };
+type Filters = { search?: string; category?: string; brand?: string; color?: number; size?: string; min_price?: number; max_price?: number; in_stock?: boolean | string; sale?: boolean | string; best_sellers?: boolean | string; sort?: string };
 const props = defineProps<{ products: { data: StorefrontProduct[]; total: number; links: { url: string | null; label: string; active: boolean }[] }; filters: Filters; categories: Option[]; brands: Option[]; colors: { id: number; name: string }[] }>();
 const selectedCategory = computed(() => props.categories.find((category) => category.slug === props.filters.category));
+const pageTitle = computed(() => selectedCategory.value?.name ?? (Number(props.filters.best_sellers) ? 'Best Sellers' : 'All Footwear'));
 function updateFilter(key: 'category' | 'sort', value: string) {
     const values = { ...props.filters, [key]: value };
     router.get('/products', Object.fromEntries(Object.entries(values).filter(([, item]) => item !== '' && item != null)), { preserveState: true, preserveScroll: true });
@@ -17,11 +18,11 @@ function updateFilter(key: 'category' | 'sort', value: string) {
 </script>
 
 <template>
-    <Head :title="selectedCategory?.name ?? 'Products'" />
+    <Head :title="pageTitle" />
     <Layout>
         <section class="catalog storefront-container">
             <p class="catalog__crumb"><Link href="/">HOME</Link> / CATALOG<span v-if="selectedCategory"> / {{ selectedCategory.name }}</span></p>
-            <h1>{{ selectedCategory?.name ?? 'ALL FOOTWEAR' }}</h1>
+            <h1>{{ pageTitle }}</h1>
             <p class="catalog__intro">{{ selectedCategory ? `Explore our ${selectedCategory.name} collection.` : 'Explore our collection of footwear and accessories.' }}</p>
             <nav class="catalog__tabs" aria-label="Product categories">
                 <button type="button" :aria-pressed="!filters.category" @click="updateFilter('category', '')">All</button>
