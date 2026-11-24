@@ -53,3 +53,66 @@
 .product-card__count { margin-left: 4px; color: #a1a1a1; font-family: monospace; font-size: 10px; }
 @media (max-width: 900px) { .site-header__main { flex-wrap: wrap; gap: 0 12px; padding-top: 12px; } .site-header__navigation { order: 3; width: 100%; overflow-x: auto; min-height: 44px; gap: 24px; } .site-header__actions { gap: 4px; } }
 @media (max-width: 700px) { :root { --store-page-padding: 20px; } }
+
+/* ====== Home sections: append this block to the END of resources/css/assets/storefront.css ======
+   (then delete storefront-tokens.css and its @import from app.css) */
+
+:root {
+    /* aliases so the new sections use the project's existing tokens */
+    --sf-ink: var(--store-color-ink);
+    --sf-paper: var(--store-color-white);
+    --sf-soft: var(--store-color-surface);
+    --sf-line: var(--store-color-border);
+    --sf-muted: var(--store-color-muted);
+    --sf-yellow: var(--store-color-accent);
+    --sf-red: #e7000b;
+    --sf-dark: #181818;
+    --sf-dark-2: #0a0a0a;
+    --sf-font-display: var(--store-font-heading);
+    --sf-font-mono: monospace;
+    --sf-radius: 4px;
+}
+
+.sf-eyebrow {
+    margin: 0;
+    font-family: var(--sf-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--sf-muted);
+}
+
+.sf-title {
+    margin: 4px 0 0;
+    font-family: var(--sf-font-display);
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+    line-height: 1.05;
+}
+
+.sf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--sf-radius);
+    font-family: var(--sf-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.15s, background-color 0.15s;
+}
+.sf-btn:hover { opacity: 0.85; }
+.sf-btn--light { background: #fff; color: var(--sf-ink); }
+.sf-btn--red { background: var(--sf-red); color: #fff; }
+.sf-btn--dark { background: var(--sf-ink); color: #fff; }
+.sf-btn--ghost { border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+.sf-btn--ghost:hover { background: rgba(255, 255, 255, 0.1); opacity: 1; }
+.sf-btn:focus-visible { outline: 2px solid var(--sf-yellow); outline-offset: 2px; }

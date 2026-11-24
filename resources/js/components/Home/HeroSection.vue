@@ -1,41 +1,143 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import { ArrowRight } from 'lucide-vue-next';
+
+withDefaults(
+    defineProps<{ video?: string; poster?: string; shopHref?: string; collectionHref?: string }>(),
+    {
+        video: '/videos/home/hero.mp4',
+        poster: '/images/home/hero.png',
+        shopHref: '#best-sellers',
+        collectionHref: '#shop-by-category',
+    },
+);
+
+const stats = [
+    { value: '10,000+', label: 'Happy customers' },
+    { value: '100%', label: 'Authentic guarantee' },
+    { value: '4.9 / 5', label: 'Customer rating' },
+];
+</script>
+
 <template>
     <section class="hero">
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/images/home/hero.png" aria-hidden="true">
-            <source src="/videos/home/hero.mp4" type="video/mp4">
+        <video class="hero__media" autoplay muted loop playsinline preload="metadata" :poster="poster"
+            aria-hidden="true">
+            <source :src="video" type="video/mp4" />
         </video>
-        <div class="hero-inner storefront-container">
-            <p class="eyebrow">♨ &nbsp;NEW COLLECTION · FALL 2026</p>
-            <h1>MOVE DIFFERENT.<br>STEP UP.</h1>
-            <p class="hero-copy">Premium sneakers for every move you make. Comfort. Style. You. Engineered for the streets, designed for relentless momentum.</p>
-            <div class="hero-actions">
-                <a class="store-button hero-button" href="#new-arrivals">SHOP NEW IN <span aria-hidden="true">→</span></a>
-                <a class="store-button hero-button hero-button--outline" href="#new-arrivals">EXPLORE COLLECTION</a>
+        <div class="hero__shade" />
+
+        <div class="storefront-container hero__inner">
+            <h1>Premium sneakers for every move you make</h1>
+            <p>Choose your look and express your personality, with designs that bring together elegance and comfort.</p>
+            <div class="hero__actions">
+                <Link :href="shopHref" class="sf-btn sf-btn--light">Shop now
+                    <ArrowRight :size="14" />
+                </Link>
+                <Link :href="collectionHref" class="sf-btn sf-btn--ghost">Explore collection</Link>
             </div>
-            <div class="hero-stats" aria-label="Store highlights">
-                <div><strong>—</strong><span>Happy Verified Runners</span></div>
-                <div><strong>—</strong><span>Authentic Certified Drops</span></div>
-                <div><strong>—</strong><span>Customer Rating</span></div>
-            </div>
+            <dl class="hero__stats">
+                <div v-for="stat in stats" :key="stat.label">
+                    <dt>{{ stat.value }}</dt>
+                    <dd>{{ stat.label }}</dd>
+                </div>
+            </dl>
         </div>
     </section>
 </template>
 
 <style scoped>
-.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 700px; display: flex; align-items: center; background: url('/images/home/hero.png') center / cover no-repeat, var(--store-color-ink); color: var(--store-color-white); }
-.hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(10,10,10,.7), rgba(0,0,0,.2)); }
-.hero-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.hero-inner { padding-block: 90px; }
-.eyebrow { color: var(--store-color-accent); font-family: monospace; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; }
-.hero h1 { max-width: 760px; margin: 20px 0; font-family: var(--store-font-heading); font-size: clamp(38px, 5vw, 72px); font-weight: 700; letter-spacing: -.05em; line-height: .95; }
-.hero-copy { max-width: 460px; color: var(--store-color-border); font-size: 18px; font-weight: 600; line-height: 1.5; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
-.hero-button { align-items: center; justify-content: center; min-height: 48px; border: 1px solid var(--store-color-white); border-radius: 3px; }
-.hero-button--outline { background: transparent; color: var(--store-color-white); border-color: rgba(255,255,255,.65); }
-.hero-stats { display: flex; flex-wrap: wrap; gap: 24px; max-width: 672px; margin-top: 48px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.2); }
-.hero-stats div { display: flex; flex-direction: column; gap: 4px; padding-right: 24px; border-right: 1px solid rgba(255,255,255,.2); }
-.hero-stats div:last-child { border-right: 0; padding-right: 0; }
-.hero-stats strong { font-family: var(--store-font-heading); font-size: 20px; line-height: 1.2; }
-.hero-stats span { color: #a3a3a3; font-size: 12px; }
-@media (max-width: 700px) { .hero { min-height: 540px; } .hero-inner { padding-block: 72px; } .hero h1 { letter-spacing: -1px; } .hero-stats { gap: 16px; } .hero-stats div { padding-right: 16px; } }
-@media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--sf-dark-2);
+    color: #fff;
+}
+
+.hero__media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.8));
+}
+
+.hero__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-height: 560px;
+    padding-block: 80px 48px;
+}
+
+h1 {
+    max-width: 620px;
+    margin: 0;
+    font-family: var(--sf-font-display);
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -1.5px;
+    text-transform: uppercase;
+}
+
+p {
+    max-width: 420px;
+    margin: 16px 0 24px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hero__stats {
+    display: flex;
+    gap: 36px;
+    margin: 40px 0 0;
+}
+
+dt {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+dd {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 700px) {
+    .hero__inner {
+        min-height: 480px;
+        padding-block: 56px 32px;
+    }
+
+    .hero__stats {
+        gap: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero__media {
+        display: none;
+    }
+
+    .hero {
+        background: var(--sf-dark-2) url('/images/home/hero.png') center / cover;
+    }
+}
 </style>

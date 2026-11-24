@@ -1,32 +1,65 @@
 <script setup lang="ts">
+import { Headphones, ShieldCheck, Truck } from 'lucide-vue-next';
+
 const benefits = [
-    { title: 'Shipping', description: 'Delivery details will be available when you place your order.', icon: '/images/storefront/shipping.svg' },
-    { title: 'Payment', description: 'Payment options will be shown at checkout.', icon: '/images/storefront/payment.svg' },
-    { title: 'Customer Support', description: 'We are here to help with your shopping experience.', icon: '/images/storefront/support.svg' },
+    { icon: Truck, title: 'Free shipping', text: 'Orders reach your door in 3-5 working days, with free delivery on larger orders.' },
+    { icon: ShieldCheck, title: 'Secure payment', text: 'Every payment is encrypted, and every pair is checked for authenticity.' },
+    { icon: Headphones, title: 'Customer support', text: 'Our team is here to help with sizing, orders and returns, every day.' },
 ];
 </script>
 
 <template>
-    <section class="benefits" aria-label="Store services">
-        <div class="benefits-grid storefront-container">
-            <div v-for="benefit in benefits" :key="benefit.title" class="benefit">
-                <div class="benefit-icon"><img :src="benefit.icon" alt=""></div>
+    <section class="benefits">
+        <ul class="storefront-container benefits__list">
+            <li v-for="benefit in benefits" :key="benefit.title">
+                <component :is="benefit.icon" :size="20" :stroke-width="1.75" />
                 <div>
-                    <h2>{{ benefit.title }}</h2>
-                    <p>{{ benefit.description }}</p>
+                    <h3>{{ benefit.title }}</h3>
+                    <p>{{ benefit.text }}</p>
                 </div>
-            </div>
-        </div>
+            </li>
+        </ul>
     </section>
 </template>
 
 <style scoped>
-.benefits { background: var(--store-color-white); border-bottom: 1px solid var(--store-color-border); padding-block: 40px; }
-.benefits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
-.benefit { display: flex; align-items: flex-start; gap: 14px; padding: 12px; }
-.benefit-icon { display: grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; margin-top: 2px; background: #f5f5f5; border-radius: 6px; }
-.benefit-icon img { display: block; }
-.benefit h2 { color: #171717; font-family: var(--store-font-heading); font-size: 16px; font-weight: 700; line-height: 20px; letter-spacing: -.32px; }
-.benefit p { padding-top: 4px; color: var(--store-color-muted); font-size: 12px; line-height: 1.625; }
-@media (max-width: 700px) { .benefits-grid { grid-template-columns: 1fr; gap: 12px; } .benefits { padding-block: 24px; } }
+.benefits {
+    border-bottom: 1px solid var(--sf-line);
+    background: var(--sf-paper);
+}
+
+.benefits__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-block: 0;
+    padding-block: 28px;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+h3 {
+    margin: 0 0 3px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--sf-muted);
+}
+
+@media (max-width: 700px) {
+    .benefits__list {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+}
 </style>

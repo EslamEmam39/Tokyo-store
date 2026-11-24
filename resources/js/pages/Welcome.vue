@@ -5,7 +5,6 @@ import { computed, ref } from 'vue';
 import ProductCard from '@/components/Catalog/ProductCard.vue';
 import Benefits from '@/components/Home/Benefits.vue';
 import CustomerProof, { type ProofItem } from '@/components/Home/CustomerProof.vue';
-
 import BestSellers from '@/components/Home/BestSellers.vue';
 import HeroSection from '@/components/Home/HeroSection.vue';
 import Newsletter from '@/components/Home/Newsletter.vue';
@@ -44,6 +43,7 @@ const proofs: ProofItem[] = [
     { image: '/images/home/proof/chat-5.webp', alt: 'Instagram chat from a customer', platform: 'Instagram verified', theme: 'dark' },
     { image: '/images/home/proof/chat-6.webp', alt: 'WhatsApp chat from a customer', platform: 'WhatsApp order', theme: 'dark' },
 ];
+
 const visibleArrivals = computed(() =>
     activeTab.value === 'All' ? props.newArrivals : props.newArrivals.filter((p) => p.category === activeTab.value),
 );
@@ -83,7 +83,9 @@ const visibleArrivals = computed(() =>
             </div>
             <p v-else class="store-muted">New arrivals are coming soon.</p>
         </section>
+
         <CustomerProof :items="proofs" />
+
         <PromoBanners />
         <Newsletter />
     </Layout>
