@@ -12,9 +12,9 @@ function submit() {
 <template>
     <section class="news">
         <div class="storefront-container news__inner">
-            <Mail :size="18" />
+            <span class="news__icon"><Mail :size="20" /></span>
             <h2 class="sf-title news__title">Stay in the loop</h2>
-            <p>Sign up for exclusive offers, new drops and more. Plus get 10% off your first sneaker order.</p>
+            <p>Sign up for updates about new arrivals and offers.</p>
 
             <form class="news__form" @submit.prevent="submit">
                 <label class="sr-only" for="newsletter-email">Email address</label>
@@ -23,17 +23,16 @@ function submit() {
                 <button type="submit" class="sf-btn sf-btn--dark" :disabled="form.processing">Subscribe</button>
             </form>
             <p v-if="form.errors.email" class="news__error" role="alert">{{ form.errors.email }}</p>
-            <p v-else-if="form.recentlySuccessful" class="news__ok" role="status">You're subscribed. Check your inbox
-                for your discount.</p>
+            <p v-else-if="form.recentlySuccessful" class="news__ok" role="status">Thanks! Your email has been registered.</p>
 
-            <small>By subscribing, you agree to our Privacy Policy and consent to receive updates.</small>
+            <small>By subscribing, you agree to receive updates from us.</small>
         </div>
     </section>
 </template>
 
 <style scoped>
 .news {
-    padding-block: 64px;
+    padding-block: 80px;
     background: var(--sf-paper);
     text-align: center;
 }
@@ -46,30 +45,39 @@ function submit() {
 }
 
 .news__title {
-    font-size: 24px;
+    font-size: clamp(28px, 3vw, 36px);
+}
+
+.news__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
 }
 
 p {
-    max-width: 380px;
+    max-width: 460px;
     margin: 0;
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1.6;
     color: var(--sf-muted);
 }
 
 .news__form {
     display: flex;
-    width: min(420px, 100%);
-    margin-top: 8px;
+    width: min(446px, 100%);
+    gap: 8px;
+    margin-top: 20px;
 }
 
 input {
     flex: 1;
     min-width: 0;
-    padding: 11px 12px;
+    padding: 15px 16px;
     border: 1px solid var(--sf-line);
-    border-inline-end: 0;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 input:focus-visible {
