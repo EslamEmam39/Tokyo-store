@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { BadgeCheck, Star } from 'lucide-vue-next';
+import { BadgeCheck, Star, X } from 'lucide-vue-next';
+import { nextTick, ref } from 'vue';
 
 export interface ProofItem {
+    id: number;
     image: string;
     alt: string;
     platform: string;
@@ -22,6 +24,15 @@ withDefaults(
         perks: () => ['100% genuine receipts', 'Instant WhatsApp support', 'Same day dispatch'],
     },
 );
+
+const imageDialog = ref<HTMLDialogElement | null>(null);
+const selectedItem = ref<ProofItem | null>(null);
+
+async function openImage(item: ProofItem) {
+    selectedItem.value = item;
+    await nextTick();
+    imageDialog.value?.showModal();
+}
 </script>
 
 <template>
@@ -37,8 +48,10 @@ withDefaults(
             </header>
 
             <ul class="proof__grid">
-                <li v-for="item in items" :key="item.image" :class="item.theme === 'dark' ? 'is-dark' : 'is-light'">
-                    <img :src="item.image" :alt="item.alt" loading="lazy" />
+                <li v-for="(item, index) in items" :key="item.id" :class="item.theme ? `is-${item.theme}` : (index % 6 < 3 ? 'is-light' : 'is-dark')">
+                    <button class="proof__image" type="button" :aria-label="`Enlarge ${item.alt}`" @click="openImage(item)">
+                        <img :src="item.image" :alt="item.alt" loading="lazy" />
+                    </button>
                     <p>
                         <span>
                             <BadgeCheck :size="11" /> {{ item.platform }}
@@ -47,6 +60,13 @@ withDefaults(
                     </p>
                 </li>
             </ul>
+
+            <dialog ref="imageDialog" class="proof__dialog" aria-label="Customer review image" @click.self="imageDialog?.close()">
+                <button type="button" class="proof__close" aria-label="Close image" @click="imageDialog?.close()">
+                    <X :size="22" />
+                </button>
+                <img v-if="selectedItem" :src="selectedItem.image" :alt="selectedItem.alt" />
+            </dialog>
 
             <footer class="proof__foot">
                 <p>
@@ -62,8 +82,13 @@ withDefaults(
 </template>
 
 <style scoped>
+@media (prefers-reduced-motion: no-preference) {
+    .proof__grid > li:nth-child(odd) { animation: proof-float 4s ease-in-out infinite alternate; }
+    .proof__grid > li:nth-child(even) { animation: proof-float 4s ease-in-out 1s infinite alternate-reverse; }
+    @keyframes proof-float { from { transform: rotate(var(--tilt, 0deg)) translateY(0); } to { transform: rotate(var(--tilt, 0deg)) translateY(-6px); } }
+}
 .proof {
-    padding-block: 64px;
+    padding-block: 80px;
     background: radial-gradient(circle at 50% 0, #1a1313, var(--sf-dark-2) 60%);
     color: #fff;
 }
@@ -73,7 +98,7 @@ withDefaults(
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    margin-bottom: 40px;
+    margin-bottom: 64px;
     text-align: center;
 }
 
@@ -97,16 +122,16 @@ withDefaults(
 h2 {
     margin: 0;
     font-family: var(--sf-font-display);
-    font-size: 28px;
+    font-size: clamp(28px, 3vw, 44px);
     font-weight: 700;
     letter-spacing: -0.5px;
     text-transform: uppercase;
 }
 
 .proof__intro {
-    max-width: 340px;
+    max-width: 660px;
     margin: 0;
-    font-size: 10px;
+    font-size: 16px;
     line-height: 1.6;
     color: #8f8f8f;
 }
@@ -114,16 +139,19 @@ h2 {
 .proof__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-    max-width: 820px;
+    gap: 28px;
+    max-width: none;
     margin: 0 auto;
     padding: 0;
     list-style: none;
 }
 
 .proof__grid>li {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
     transform: rotate(var(--tilt, 0deg));
-    border-radius: 6px;
+    border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     transition: transform 0.25s ease;
@@ -155,6 +183,7 @@ h2 {
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .proof__grid>li:hover {
+        animation-play-state: paused;
         transform: rotate(0) translateY(-4px);
     }
 }
@@ -170,10 +199,21 @@ h2 {
     color: #9a9a9a;
 }
 
-.proof__grid img {
+.proof__image {
     display: block;
     width: 100%;
-    height: auto;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.proof__image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .proof__grid p {
@@ -181,10 +221,11 @@ h2 {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    min-height: 52px;
     margin: 0;
-    padding: 8px 10px;
+    padding: 14px 18px;
     font-family: var(--sf-font-mono);
-    font-size: 7px;
+    font-size: 10px;
     text-transform: uppercase;
 }
 
@@ -197,8 +238,43 @@ h2 {
 }
 
 .proof__grid small {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 7px;
     opacity: 0.75;
+}
+
+.proof__dialog {
+    position: fixed;
+    max-width: min(90vw, 900px);
+    max-height: 90vh;
+    padding: 40px 12px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #171717;
+}
+
+.proof__dialog::backdrop {
+    background: rgb(0 0 0 / 80%);
+}
+
+.proof__dialog img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(90vh - 52px);
+    margin: auto;
+    object-fit: contain;
+}
+
+.proof__close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
 }
 
 .proof__foot {
@@ -206,7 +282,7 @@ h2 {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    max-width: 820px;
+    max-width: none;
     margin: 36px auto 0;
     padding-top: 16px;
     border-top: 1px solid #262626;
@@ -250,7 +326,14 @@ h2 {
     }
 
     .proof__grid {
-        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .proof__grid p {
+        flex-wrap: wrap;
+        align-content: center;
+        gap: 4px;
+        padding: 8px;
     }
 
     .proof__foot {
