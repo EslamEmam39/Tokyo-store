@@ -2,8 +2,10 @@
 import ProductCard from '@/components/Catalog/ProductCard.vue';
 import { Link } from '@inertiajs/vue3';
 import type { StorefrontProduct } from '@/types/catalog';
+import { computed } from 'vue';
 
-defineProps<{ products: StorefrontProduct[] }>();
+const props = defineProps<{ products: StorefrontProduct[] }>();
+const hasDiscounts = computed(() => props.products.some((product) => product.original_price_piasters !== null && product.original_price_piasters > product.price_piasters));
 </script>
 
 <template>
@@ -11,11 +13,12 @@ defineProps<{ products: StorefrontProduct[] }>();
         <header class="best__head">
             <div>
                 <p class="sf-eyebrow">
-                    Selected for you
+                    Most wanted across the globe
+                    <span v-if="hasDiscounts" class="best__tag">Special discounts</span>
                 </p>
                 <h2 class="sf-title">Best sellers</h2>
             </div>
-            <Link href="/products" class="best__all">View all →</Link>
+            <Link href="/products?best_sellers=1" class="best__all">View all →</Link>
         </header>
 
         <div v-if="products.length" class="product-grid">
@@ -27,7 +30,7 @@ defineProps<{ products: StorefrontProduct[] }>();
 
 <style scoped>
 .best {
-    padding-block: 64px 24px;
+    padding-block: 80px;
 }
 
 .best__head {
@@ -43,6 +46,8 @@ defineProps<{ products: StorefrontProduct[] }>();
     background: var(--sf-red);
     color: #fff;
     font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 .best__all {
@@ -70,7 +75,7 @@ defineProps<{ products: StorefrontProduct[] }>();
 
 @media (max-width: 700px) {
     .best {
-        padding-block: 48px 16px;
+        padding-block: 48px;
     }
 
     .product-grid {

@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Brand;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,6 +40,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'navigation' => fn (): array => [
+                'categories' => Category::where('is_active', true)->orderBy('id')->get()->map(fn ($item) => ['name' => $item->getTranslation('name', app()->getLocale()), 'slug' => $item->slug]),
+                'brands' => Brand::where('is_active', true)->orderBy('id')->get()->map(fn ($item) => ['name' => $item->getTranslation('name', app()->getLocale()), 'slug' => $item->slug]),
+            ],
             'auth' => [
                 'user' => $request->user(),
             ],

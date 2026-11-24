@@ -32,8 +32,8 @@ const visibleArrivals = computed(() =>
     <Layout>
         <HeroSection />
         <Benefits />
-        <BestSellers :products="bestSellers" />
         <ShopByCategory v-if="categories.length" :categories="categories" />
+        <BestSellers :products="bestSellers" />
 
         <section id="new-arrivals" class="arrivals storefront-container">
             <header class="arrivals__head">

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowRight } from 'lucide-vue-next';
+import { ArrowRight, Flame } from 'lucide-vue-next';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 withDefaults(
     defineProps<{ video?: string; poster?: string; shopHref?: string; collectionHref?: string }>(),
     {
         video: '/videos/home/hero.mp4',
         poster: '/images/home/hero.png',
-        shopHref: '#best-sellers',
-        collectionHref: '#new-arrivals',
+        shopHref: '#new-arrivals',
+        collectionHref: '/products',
     },
 );
 
@@ -17,21 +18,37 @@ const stats = [
     { value: '—', label: 'Authentic guarantee' },
     { value: '—', label: 'Customer rating' },
 ];
+
+const showVideo = ref(false);
+let motionPreference: MediaQueryList | undefined;
+
+function updateMotionPreference() {
+    showVideo.value = !motionPreference?.matches;
+}
+
+onMounted(() => {
+    motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    updateMotionPreference();
+    motionPreference.addEventListener('change', updateMotionPreference);
+});
+
+onUnmounted(() => motionPreference?.removeEventListener('change', updateMotionPreference));
 </script>
 
 <template>
-    <section class="hero">
-        <video class="hero__media" autoplay muted loop playsinline preload="metadata" :poster="poster"
+    <section class="hero" :style="{ backgroundImage: `url('${poster}')` }">
+        <video v-if="showVideo" class="hero__media" autoplay muted loop playsinline preload="metadata" :poster="poster"
             aria-hidden="true">
             <source :src="video" type="video/mp4" />
         </video>
         <div class="hero__shade" />
 
         <div class="storefront-container hero__inner">
-            <h1>Premium sneakers for every move you make</h1>
-            <p>Choose your look and express your personality, with designs that bring together elegance and comfort.</p>
+            <p class="hero__eyebrow"><Flame :size="15" /> New collection</p>
+            <h1>Move different.<br>Step up.</h1>
+            <p class="hero__description">Premium sneakers for every move you make. Comfort. Style. You. Engineered for the streets, designed for relentless momentum.</p>
             <div class="hero__actions">
-                <Link :href="shopHref" class="sf-btn sf-btn--light">Shop now
+                <Link :href="shopHref" class="sf-btn sf-btn--light">Shop new in
                     <ArrowRight :size="14" />
                 </Link>
                 <Link :href="collectionHref" class="sf-btn sf-btn--ghost">Explore collection</Link>
@@ -51,6 +68,8 @@ const stats = [
     position: relative;
     overflow: hidden;
     background: var(--sf-dark-2);
+    background-position: center;
+    background-size: cover;
     color: #fff;
 }
 
@@ -65,7 +84,7 @@ const stats = [
 .hero__shade {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.8));
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.2)), linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent 65%);
 }
 
 .hero__inner {
@@ -74,8 +93,21 @@ const stats = [
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-end;
-    min-height: 560px;
-    padding-block: 80px 48px;
+    min-height: 650px;
+    padding-block: 100px 48px;
+}
+
+.hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px;
+    color: var(--sf-yellow);
+    font-family: var(--sf-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
 h1 {
@@ -89,10 +121,10 @@ h1 {
     text-transform: uppercase;
 }
 
-p {
-    max-width: 420px;
-    margin: 16px 0 24px;
-    font-size: 14px;
+.hero__description {
+    max-width: 460px;
+    margin: 24px 0 30px;
+    font-size: 16px;
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.75);
 }
@@ -105,8 +137,23 @@ p {
 
 .hero__stats {
     display: flex;
-    gap: 36px;
-    margin: 40px 0 0;
+    width: min(640px, 100%);
+    margin: 48px 0 0;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.hero__stats > div {
+    flex: 1;
+    padding-inline: 24px;
+}
+
+.hero__stats > div:first-child {
+    padding-inline-start: 0;
+}
+
+.hero__stats > div + div {
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 dt {
@@ -122,22 +169,29 @@ dd {
 
 @media (max-width: 700px) {
     .hero__inner {
-        min-height: 480px;
+        min-height: 560px;
         padding-block: 56px 32px;
     }
 
-    .hero__stats {
-        gap: 20px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hero__media {
-        display: none;
+    .hero__actions {
+        width: 100%;
+        flex-direction: column;
     }
 
-    .hero {
-        background: var(--sf-dark-2) url('/images/home/hero.png') center / cover;
+    .hero__actions .sf-btn {
+        justify-content: center;
+    }
+
+    .hero__description {
+        font-size: 14px;
+    }
+
+    .hero__stats > div {
+        padding-inline: 10px;
+    }
+
+    dd {
+        font-size: 10px;
     }
 }
 </style>

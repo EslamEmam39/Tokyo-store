@@ -1,8 +1,24 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 
-const columns = [
-    { title: 'Shop', links: [{ label: 'New In', href: '/#new-arrivals' }, { label: 'Best Sellers', href: '/#best-sellers' }] },
+const columns: { title: string; links: { label: string; href?: string }[] }[] = [
+    { title: 'Shop', links: [
+        { label: 'All Products', href: '/products' },
+        { label: 'New In', href: '/#new-arrivals' },
+        { label: 'Best Sellers', href: '/#best-sellers' },
+        { label: 'Categories', href: '/#shop-by-category' },
+    ] },
+    { title: 'Customer Care', links: [
+        { label: 'Contact Us' }, { label: 'Shipping & Delivery' }, { label: 'Returns & Exchanges' },
+        { label: 'Size Guide' }, { label: 'Track Order' }, { label: 'FAQ' },
+    ] },
+    { title: 'Company', links: [
+        { label: 'About Us' }, { label: 'Our Stores' }, { label: 'Careers' },
+        { label: 'Sustainability' }, { label: 'Press' },
+    ] },
+    { title: 'Help', links: [
+        { label: 'Help & FAQ' }, { label: 'Payment Options' }, { label: 'Gift Cards' },
+    ] },
 ];
 const year = new Date().getFullYear();
 </script>
@@ -22,14 +38,15 @@ const year = new Date().getFullYear();
                 <h3>{{ column.title }}</h3>
                 <ul>
                     <li v-for="link in column.links" :key="link.label">
-                        <Link :href="link.href">{{ link.label }}</Link>
+                        <Link v-if="link.href" :href="link.href">{{ link.label }}</Link>
+                        <span v-else class="footer__unavailable">{{ link.label }} <small>Coming soon</small></span>
                     </li>
                 </ul>
             </nav>
         </div>
 
         <div class="storefront-container footer__bottom">
-            <p>© {{ year }} Step Up Footwear. All rights reserved.</p>
+            <p>© {{ year }} Tokyo Brand Shoes. All rights reserved.</p>
         </div>
     </footer>
 </template>
@@ -40,13 +57,13 @@ const year = new Date().getFullYear();
     display: grid;
     grid-template-columns: 1.6fr repeat(4, 1fr);
     gap: 32px;
-    padding-block: 36px 40px;
+    padding-block: 64px 56px;
 }
 .footer__logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
 .footer__logo span { display: flex; flex-direction: column; line-height: 1.1; }
 .footer__logo strong { font-family: var(--sf-font-display); font-size: 14px; font-weight: 900; }
 .footer__logo small { font-family: var(--sf-font-mono); font-size: 7px; letter-spacing: 2px; text-transform: uppercase; color: #8c8c8c; }
-.footer__brand p { max-width: 230px; margin: 14px 0 16px; font-size: 11px; line-height: 1.6; }
+.footer__brand p { max-width: 230px; margin: 18px 0 16px; font-size: 12px; line-height: 1.65; }
 .footer__social { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .footer__social a {
     display: grid;
@@ -61,9 +78,11 @@ const year = new Date().getFullYear();
     text-decoration: none;
 }
 .footer__social a:hover { color: #fff; }
-h3 { margin: 0 0 14px; font-family: var(--sf-font-mono); font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+h3 { margin: 0 0 18px; font-family: var(--sf-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
 .footer__col ul { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
-.footer__col a { font-size: 11px; color: #a8a8a8; text-decoration: none; }
+.footer__col a, .footer__unavailable { font-size: 12px; color: #a8a8a8; text-decoration: none; }
+.footer__unavailable { color: #777; }
+.footer__unavailable small { margin-inline-start: 3px; font-size: 9px; color: #888; }
 .footer__col a:hover { color: #fff; }
 .footer a:focus-visible { outline: 2px solid var(--sf-yellow); outline-offset: 2px; }
 .footer__bottom {
@@ -84,6 +103,7 @@ h3 { margin: 0 0 14px; font-family: var(--sf-font-mono); font-size: 9px; font-we
     .footer__brand { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
+    .footer__top { gap: 32px 20px; padding-block: 48px 40px; }
     .footer__bottom, .footer__pay { flex-direction: column; align-items: flex-start; }
 }
 </style>
