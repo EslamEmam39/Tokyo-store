@@ -27,7 +27,7 @@ class EditProduct extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        foreach (['name', 'description'] as $field) {
+        foreach (['name', 'description', 'details'] as $field) {
             foreach (['en', 'ar'] as $locale) {
                 $data[$field.'_'.$locale] = $this->record->getTranslation($field, $locale, false);
             }
@@ -40,8 +40,9 @@ class EditProduct extends EditRecord
     {
         $data['name'] = ['en' => $data['name_en'], 'ar' => $data['name_ar']];
         $data['description'] = ['en' => $data['description_en'] ?? '', 'ar' => $data['description_ar'] ?? ''];
+        $data['details'] = ['en' => $data['details_en'] ?? '', 'ar' => $data['details_ar'] ?? ''];
         $data['slug'] = Str::slug($data['name_en']);
-        unset($data['name_en'], $data['name_ar'], $data['description_en'], $data['description_ar']);
+        unset($data['name_en'], $data['name_ar'], $data['description_en'], $data['description_ar'], $data['details_en'], $data['details_ar']);
 
         return $data;
     }

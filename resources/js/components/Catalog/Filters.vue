@@ -3,11 +3,11 @@ import { Link, router } from '@inertiajs/vue3';
 import { reactive, ref, watch } from 'vue';
 
 type Option = { name: string; slug: string };
-type Filters = { search?: string; category?: string; brand?: string; color?: number; size?: string; min_price?: number; max_price?: number; in_stock?: boolean | string; sale?: boolean | string; best_sellers?: boolean | string; sort?: string };
+type Filters = { search?: string; category?: string; brand?: string; color?: number; size?: string; min_price?: number; max_price?: number; in_stock?: boolean | string; sale?: boolean | string; best_sellers?: boolean | string; new_arrivals?: boolean | string; sort?: string };
 const props = withDefaults(defineProps<{ filters: Filters; categories: Option[]; brands: Option[]; colors: { id: number; name: string }[]; action?: string }>(), { action: '/products' });
 const open = ref(false);
 const advanced = ref(false);
-const defaults = () => ({ search: props.filters.search ?? '', category: props.filters.category ?? '', brand: props.filters.brand ?? '', color: props.filters.color ?? '', size: props.filters.size ?? '', min_price: props.filters.min_price ?? '', max_price: props.filters.max_price ?? '', in_stock: !!Number(props.filters.in_stock), sale: props.filters.sale ?? '', best_sellers: props.filters.best_sellers ?? '', sort: props.filters.sort ?? 'newest' });
+const defaults = () => ({ search: props.filters.search ?? '', category: props.filters.category ?? '', brand: props.filters.brand ?? '', color: props.filters.color ?? '', size: props.filters.size ?? '', min_price: props.filters.min_price ?? '', max_price: props.filters.max_price ?? '', in_stock: !!Number(props.filters.in_stock), sale: props.filters.sale ?? '', best_sellers: props.filters.best_sellers ?? '', new_arrivals: props.filters.new_arrivals ?? '', sort: props.filters.sort ?? 'newest' });
 const form = reactive(defaults());
 watch(() => props.filters, () => Object.assign(form, defaults()));
 function apply() {
@@ -32,7 +32,7 @@ function apply() {
                 <label>Maximum price (EGP)<input v-model="form.max_price" type="number" min="0" step="0.01"></label>
             </div>
             <button class="sf-btn sf-btn--dark" type="submit">Apply filters</button>
-            <Link :href="action" @click="open = false">Clear filters</Link>
+            <Link :href="filters.new_arrivals ? `${action}?new_arrivals=1` : action" @click="open = false">Clear filters</Link>
         </div>
         <button class="filters__search-submit sf-btn sf-btn--dark" type="submit">Search</button>
     </form>

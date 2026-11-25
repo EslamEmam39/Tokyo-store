@@ -9,7 +9,8 @@ const hasDiscounts = computed(() => props.products.some((product) => product.ori
 </script>
 
 <template>
-    <section id="best-sellers" class="storefront-container best">
+    <section id="best-sellers" class="best">
+        <div class="storefront-container">
         <header class="best__head">
             <div>
                 <p class="sf-eyebrow">
@@ -25,12 +26,14 @@ const hasDiscounts = computed(() => props.products.some((product) => product.ori
             <ProductCard v-for="product in products" :key="product.id" :product="product" />
         </div>
         <p v-else class="store-muted">Best sellers will appear here soon.</p>
+        </div>
     </section>
 </template>
 
 <style scoped>
 .best {
     padding-block: 80px;
+    background: #f9f9f9;
 }
 
 .best__head {

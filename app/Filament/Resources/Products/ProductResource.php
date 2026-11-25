@@ -70,6 +70,7 @@ class ProductResource extends Resource
             Select::make('brand_id')->label('Brand')->options(fn () => Brand::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->required()->exists('brands', 'id')->searchable(),
             Toggle::make('is_active')->label('Visible in store')->default(false),
             Toggle::make('is_best_seller')->label('Show in Best Sellers')->default(false),
+            Toggle::make('is_limited_drop')->label('Limited Drop')->default(false),
             Checkbox::make('send_newsletter')->label('Send email to subscribers')->default(false)->dehydrated(false)->rules([
                 fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
                     if ($value && (! $get('is_active') || ! Brand::whereKey($get('brand_id'))->where('is_active', true)->exists() || ! Category::whereKey($get('category_id'))->where('is_active', true)->exists())) {
@@ -106,6 +107,12 @@ class ProductResource extends Resource
             ]),
             Section::make('Arabic description')->schema([
                 RichEditor::make('description_ar')->hiddenLabel()->toolbarButtons([['bold', 'italic', 'strike', 'link'], ['h1', 'h2'], ['blockquote', 'codeBlock', 'bulletList', 'orderedList', 'table'], ['undo', 'redo']]),
+            ]),
+            Section::make('English product details')->schema([
+                RichEditor::make('details_en')->hiddenLabel()->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList'], ['undo', 'redo']]),
+            ]),
+            Section::make('Arabic product details')->schema([
+                RichEditor::make('details_ar')->hiddenLabel()->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList'], ['undo', 'redo']]),
             ]),
             ])->columnSpanFull(),
         ]);

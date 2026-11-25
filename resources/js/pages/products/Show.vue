@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { ChevronDown, Minus, PenLine, Plus, Ruler, Share2, ShoppingBag, ThumbsUp } from 'lucide-vue-next';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { ChevronDown, Minus, PenLine, Plus, RotateCcw, Ruler, Share2, ShieldCheck, ShoppingBag, ThumbsUp, Truck } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import ProductCard from '@/components/Catalog/ProductCard.vue';
 import HeartButton from '@/components/Wishlist/HeartButton.vue';
@@ -11,7 +11,7 @@ interface ProductImage { url: string; color_id: number | null }
 interface Variant { id: number; color_id: number; color: string; hex_code: string | null; secondary_hex_code: string | null; size_id: number; us: string; stock: number }
 interface SizeRow { us: string; uk: string; eu: string; cm: string }
 interface Product {
-    id: number; name: string; description: string; slug: string; brand: string; category: string;
+    id: number; name: string; description: string; details: string; slug: string; brand: string; category: string; category_slug: string;
     price_piasters: number; original_price_piasters: number | null;
     images: ProductImage[]; variants: Variant[]; size_guide: SizeRow[];
 }
@@ -22,11 +22,22 @@ const props = defineProps<{
     product: Product;
     related?: StorefrontProduct[];
     reviews?: ReviewsData;
-    details?: string[];
+    benefits: { id: number; text: string; icon: 'shipping' | 'return' | 'shield' }[];
 }>();
 
+const reviewOpen = ref(false);
+const benefitIcons = { shipping: Truck, return: RotateCcw, shield: ShieldCheck };
+const reviewForm = useForm({ author: '', rating: 5, title: '', body: '' });
+const helpfulBusy = ref<number | null>(null);
+function submitReview() {
+    reviewForm.post(`/products/${props.product.id}/reviews`, { preserveScroll: true, onSuccess: () => { reviewForm.reset(); reviewOpen.value = false; } });
+}
+function markHelpful(id: number) {
+    router.post(`/reviews/${id}/helpful`, {}, { preserveScroll: true, onStart: () => { helpfulBusy.value = id; }, onFinish: () => { helpfulBusy.value = null; } });
+}
+
 const page = usePage();
-const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 });
+const money = new Intl.NumberFormat('en-EG', { style: 'currency', currency: 'EGP' });
 const formatPrice = (piasters: number) => money.format(piasters / 100);
 
 const colors = computed(() => {
@@ -107,7 +118,7 @@ const distributionRows = computed(() => {
     <Layout>
         <main class="pd storefront-container">
             <nav class="pd__crumbs" aria-label="Breadcrumb">
-                <Link href="/">Home</Link> / <span>{{ product.category }}</span> / <strong>{{ product.name }}</strong>
+                <Link href="/">Home</Link> / <Link :href="`/categories/${encodeURIComponent(product.category_slug)}`">{{ product.category }}</Link> / <strong>{{ product.name }}</strong>
             </nav>
 
             <div class="pd__grid">
@@ -125,6 +136,7 @@ const distributionRows = computed(() => {
                     <div class="pd__main">
                         <img v-if="activeImage" :key="activeImage.url" :src="activeImage.url"
                             :alt="`${product.name} - ${selectedColor?.name ?? ''}`" />
+                        <span v-else class="pd__no-image">No image available</span>
                         <span v-if="hasDiscount" class="pd__badge">-{{ discountPercent }}% off</span>
                         <div class="pd__tools">
                             <HeartButton :product-id="product.id" />
@@ -139,12 +151,13 @@ const distributionRows = computed(() => {
                     <p class="pd__meta">{{ product.brand }} · {{ product.category }}</p>
                     <h1>{{ product.name }}</h1>
 
-                    <p v-if="reviews" class="pd__rating">
+                    <p v-if="reviews && reviews.count > 0" class="pd__rating">
                         <span class="stars" :style="{ '--r': reviews.average }" role="img"
                             :aria-label="`${reviews.average} out of 5`" />
                         <b>{{ reviews.average.toFixed(1) }}</b>
                         <a href="#reviews">({{ reviews.count }} customer reviews)</a>
                     </p>
+                    <p v-else class="pd__rating pd__rating--empty"><a href="#reviews">No reviews yet</a></p>
 
                     <p class="pd__price">
                         <strong>{{ formatPrice(product.price_piasters) }}</strong>
@@ -187,6 +200,7 @@ const distributionRows = computed(() => {
                             </button>
                         </div>
                         <div v-if="showSizeGuide" class="pd__guide">
+                            <h3><Ruler :size="18" aria-hidden="true" /> International shoe size guide</h3>
                             <table>
                                 <thead>
                                     <tr>
@@ -223,26 +237,30 @@ const distributionRows = computed(() => {
                         </div>
                         <button type="button" class="pd__add" :disabled="!selectedVariant || cartForm.processing" @click="addToBag">
                             <ShoppingBag :size="14" />
-                            Add to bag
+                            Add to cart · {{ formatPrice(product.price_piasters * qty) }}
                         </button>
                     </div>
                     <p v-if="cartForm.errors.quantity || cartForm.errors.variant_id" role="alert">{{ cartForm.errors.quantity || cartForm.errors.variant_id }}</p>
                     <p v-if="addedToBag" role="status">Added to your bag. <Link href="/cart">View bag</Link></p>
 
+                    <ul v-if="benefits.length" class="pd__perks">
+                        <li v-for="benefit in benefits" :key="benefit.id">
+                            <component :is="benefitIcons[benefit.icon]" :size="16" :class="`pd__perk-icon--${benefit.icon}`" aria-hidden="true" />
+                            <span>{{ benefit.text }}</span>
+                        </li>
+                    </ul>
 
                     <details v-if="product.description" class="pd__acc" open>
-                        <summary>Product description
+                        <summary><span>Product description</span>
                             <ChevronDown :size="14" />
                         </summary>
                         <div class="pd__rich" v-html="product.description" />
                     </details>
-                    <details v-if="details?.length" class="pd__acc">
-                        <summary>Product details
+                    <details v-if="product.details && product.details.replace(/<[^>]*>/g, '').trim()" class="pd__acc">
+                        <summary><span>Product details</span>
                             <ChevronDown :size="14" />
                         </summary>
-                        <ul class="pd__bullets">
-                            <li v-for="line in details" :key="line">{{ line }}</li>
-                        </ul>
+                        <div class="pd__rich" v-html="product.details" />
                     </details>
                 </section>
             </div>
@@ -250,10 +268,10 @@ const distributionRows = computed(() => {
             <section v-if="reviews" id="reviews" class="pd__reviews">
                 <div class="pd__summary">
                     <div class="pd__score">
-                        <strong>{{ reviews.average.toFixed(1) }}</strong>
+                        <strong>{{ reviews.count ? reviews.average.toFixed(1) : '—' }}</strong>
                         <span class="stars stars--lg" :style="{ '--r': reviews.average }" role="img"
                             :aria-label="`${reviews.average} out of 5`" />
-                        <small>Based on {{ reviews.count }} verified reviews</small>
+                        <small>{{ reviews.count ? `Based on ${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}` : 'No reviews yet' }}</small>
                     </div>
                     <ul class="pd__bars">
                         <li v-for="row in distributionRows" :key="row.stars">
@@ -264,15 +282,23 @@ const distributionRows = computed(() => {
                     </ul>
                     <div class="pd__write">
 
-                        <button type="button" class="sf-btn sf-btn--dark">
+                        <button type="button" class="sf-btn sf-btn--dark" :aria-expanded="reviewOpen" aria-controls="review-form" @click="reviewOpen = !reviewOpen">
                             <PenLine :size="13" /> Write a review
                         </button>
                         <small>No login required · Guests can post instantly</small>
                     </div>
                 </div>
 
+                <form v-if="reviewOpen" id="review-form" class="review-form" @submit.prevent="submitReview">
+                    <label>Name<input v-model="reviewForm.author" required maxlength="100"><span v-if="reviewForm.errors.author" role="alert">{{ reviewForm.errors.author }}</span></label>
+                    <label>Rating<select v-model.number="reviewForm.rating"><option v-for="rating in 5" :key="rating" :value="rating">{{ rating }} / 5</option></select><span v-if="reviewForm.errors.rating" role="alert">{{ reviewForm.errors.rating }}</span></label>
+                    <label>Title<input v-model="reviewForm.title" required maxlength="150"><span v-if="reviewForm.errors.title" role="alert">{{ reviewForm.errors.title }}</span></label>
+                    <label>Review<textarea v-model="reviewForm.body" required maxlength="2000" rows="4" /><span v-if="reviewForm.errors.body" role="alert">{{ reviewForm.errors.body }}</span></label>
+                    <button class="sf-btn sf-btn--dark" type="submit" :disabled="reviewForm.processing">Submit review</button>
+                </form>
+
                 <header class="pd__feedback-head">
-                    <h2>Verified customer feedback ({{ reviews.count }})</h2>
+                    <h2>Customer feedback ({{ reviews.count }})</h2>
                     <span>Showing newest first</span>
                 </header>
                 <ul class="pd__list">
@@ -288,7 +314,7 @@ const distributionRows = computed(() => {
                             </p>
                         </div>
                         <p class="pd__review-body">{{ review.body }}</p>
-                        <button type="button" class="pd__helpful">
+                        <button type="button" class="pd__helpful" :disabled="helpfulBusy === review.id" @click="markHelpful(review.id)">
                             <ThumbsUp :size="12" /> Helpful ({{ review.helpful }})
                         </button>
                     </li>
@@ -298,6 +324,7 @@ const distributionRows = computed(() => {
             <section v-if="related?.length" class="pd__related">
                 <header>
                     <h2>You might also like</h2>
+                    <Link :href="`/products?category=${encodeURIComponent(product.category_slug)}`" class="pd__related-more">View more →</Link>
                 </header>
                 <div class="pd__related-grid">
                     <ProductCard v-for="item in related" :key="item.id" :product="item" />
@@ -308,14 +335,19 @@ const distributionRows = computed(() => {
 </template>
 
 <style scoped>
+.review-form { display: grid; gap: 14px; max-width: 620px; margin: 24px 0; }
+.review-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+.review-form input, .review-form select, .review-form textarea { width: 100%; padding: 10px; border: 1px solid #ddd; background: #fff; }
+.review-form label span { color: #b00020; }
+.review-form button { justify-self: start; }
 .pd {
-    padding-block: 20px 72px;
+    padding-block: 36px 72px;
 }
 
 .pd__crumbs {
-    margin-bottom: 18px;
+    margin-bottom: 30px;
     font-family: var(--sf-font-mono);
-    font-size: 9px;
+    font-size: 11px;
     color: var(--sf-muted);
     text-transform: uppercase;
 }
@@ -332,7 +364,7 @@ const distributionRows = computed(() => {
 .pd__grid {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 28px;
+    gap: 48px;
     align-items: start;
 }
 
@@ -351,7 +383,7 @@ const distributionRows = computed(() => {
 }
 
 .pd__thumbs button {
-    width: 52px;
+    width: 78px;
     aspect-ratio: 1;
     padding: 0;
     border: 2px solid transparent;
@@ -382,6 +414,15 @@ const distributionRows = computed(() => {
     background: var(--sf-soft);
 }
 
+.pd__no-image {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: var(--sf-muted);
+    font-size: 14px;
+}
+
 .pd__badge {
     position: absolute;
     left: 10px;
@@ -389,7 +430,7 @@ const distributionRows = computed(() => {
     padding: 2px 8px;
     background: var(--sf-red);
     font-family: var(--sf-font-mono);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     color: #fff;
@@ -429,7 +470,7 @@ const distributionRows = computed(() => {
 h1 {
     margin: 0;
     font-family: var(--sf-font-display);
-    font-size: 28px;
+    font-size: clamp(26px, 2.5vw, 36px);
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -0.5px;
@@ -440,8 +481,8 @@ h1 {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 10px 0 0;
-    font-size: 10px;
+    margin: 14px 0 0;
+    font-size: 12px;
 }
 
 .pd__rating a {
@@ -459,7 +500,7 @@ h1 {
 
 .pd__price strong {
     font-family: var(--sf-font-display);
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 700;
 }
 
@@ -475,13 +516,13 @@ h1 {
 }
 
 hr {
-    margin: 16px 0;
+    margin: 24px 0;
     border: 0;
     border-top: 1px solid var(--sf-line);
 }
 
 .pd__field {
-    margin: 0 0 18px;
+    margin: 0 0 26px;
     padding: 0;
     border: 0;
 }
@@ -497,7 +538,7 @@ legend,
 .pd__label span {
     padding: 0;
     font-family: var(--sf-font-mono);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.6px;
     text-transform: uppercase;
@@ -521,7 +562,7 @@ legend b {
     border-bottom: 1px solid currentColor;
     background: none;
     font-family: var(--sf-font-mono);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     color: var(--sf-ink);
@@ -536,8 +577,8 @@ legend b {
 }
 
 .pd__swatches button {
-    width: 40px;
-    height: 40px;
+    width: 56px;
+    height: 56px;
     padding: 0;
     border: 2px solid transparent;
     border-radius: 3px;
@@ -570,12 +611,12 @@ legend b {
 
 .pd__sizes button {
     position: relative;
-    padding: 9px 0;
+    padding: 12px 0;
     border: 1px solid #d4d4d4;
     border-radius: 3px;
     background: #fff;
     font-family: var(--sf-font-mono);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -610,17 +651,23 @@ legend b {
 }
 
 .pd__guide {
-    margin-top: 10px;
+    margin-top: 16px;
+    padding: 18px;
     overflow-x: auto;
     border: 1px solid var(--sf-line);
-    border-radius: 3px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
 }
+
+.pd__guide h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--sf-line); font-size: 14px; font-weight: 700; text-transform: uppercase; }
 
 .pd__guide table {
     width: 100%;
     border-collapse: collapse;
     text-align: center;
     font-size: 11px;
+    border: 1px solid var(--sf-line);
 }
 
 .pd__guide th {
@@ -656,8 +703,8 @@ legend b {
 .pd__qty button {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 40px;
+    width: 36px;
+    height: 48px;
     border: 0;
     background: none;
     cursor: pointer;
@@ -686,7 +733,7 @@ legend b {
     border-radius: 3px;
     background: var(--sf-ink);
     font-family: var(--sf-font-mono);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.6px;
     text-transform: uppercase;
@@ -721,25 +768,38 @@ legend b {
     gap: 8px;
 }
 
+.pd__perk-icon--shipping { color: #00a46b; }
+.pd__perk-icon--return { color: #444; }
+.pd__perk-icon--shield { color: #2563eb; }
+
 .pd__acc {
-    margin-bottom: 8px;
+    margin-bottom: 12px;
     border: 1px solid var(--sf-line);
     border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+    overflow: hidden;
 }
 
 .pd__acc summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px;
+    min-height: 44px;
+    padding: 12px 16px;
     font-family: var(--sf-font-mono);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.6px;
     text-transform: uppercase;
     list-style: none;
     cursor: pointer;
 }
+
+.pd__acc summary span { display: inline-flex; align-items: center; gap: 8px; }
+.pd__acc summary span::before { content: ''; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--sf-ink); }
+.pd__acc[open] summary { border-bottom: 1px solid var(--sf-line); }
+.pd__acc summary svg { color: var(--sf-muted); flex-shrink: 0; }
 
 .pd__acc summary::-webkit-details-marker {
     display: none;
@@ -759,15 +819,22 @@ legend b {
 .pd__rich,
 .pd__bullets {
     margin: 0;
-    padding: 0 12px 12px;
-    font-size: 11px;
+    padding: 12px 16px 16px;
+    font-size: 13px;
     line-height: 1.6;
     color: #525252;
+    background: #fafafa;
 }
 
 .pd__bullets {
     padding-inline-start: 28px;
 }
+
+.pd__rich :deep(ul), .pd__rich :deep(ol) { margin-block: 0.5em; padding-inline-start: 1.5em; }
+.pd__rich :deep(ul) { list-style-type: disc; }
+.pd__rich :deep(ol) { list-style-type: decimal; }
+.pd__rich :deep(li) { display: list-item; }
+.pd__rich :deep(li p) { margin: 0; }
 
 .stars {
     display: inline-block;
@@ -971,6 +1038,8 @@ h2 {
     font-size: 18px;
 }
 
+.pd__related-more { font-size: 12px; font-weight: 700; text-decoration: none; text-transform: uppercase; }
+
 .pd__related-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -993,6 +1062,10 @@ h2 {
 }
 
 @media (max-width: 700px) {
+    .pd { padding-block: 24px 56px; }
+    .pd__grid { gap: 24px; }
+    .pd__thumbs button { width: 58px; }
+    .pd__swatches button { width: 48px; height: 48px; }
     .pd__gallery {
         flex-direction: column-reverse;
     }

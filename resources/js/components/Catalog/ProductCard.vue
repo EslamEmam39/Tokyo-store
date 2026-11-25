@@ -68,7 +68,11 @@ const price = (amount: number) => new Intl.NumberFormat('en-EG', {
         <Link :href="productUrl" class="product-card__image" @pointerenter="startRotation" @pointerleave="stopRotation">
             <img v-if="displayedImage" :src="displayedImage" :alt="product.name">
             <span v-else class="store-muted">No image available</span>
-            <span v-if="discount" class="product-card__discount">-{{ discount }}%</span>
+            <span v-if="discount || product.is_new || product.is_limited_drop" class="product-card__badges">
+                <span v-if="discount" class="product-card__discount">-{{ discount }}%</span>
+                <span v-if="product.is_new" class="product-card__new">NEW</span>
+                <span v-if="product.is_limited_drop" class="product-card__limited">LIMITED DROP</span>
+            </span>
         </Link>
         <div class="product-card__actions">
             <button class="product-card__quick" type="button" @click="openBag">Quick bag</button>
@@ -90,6 +94,12 @@ const price = (amount: number) => new Intl.NumberFormat('en-EG', {
             <h3>
                 <Link :href="productUrl">{{ product.name }}</Link>
             </h3>
+            <p v-if="product.reviews_count && product.reviews_avg_rating !== null" class="product-card__rating" :aria-label="`${product.reviews_avg_rating.toFixed(1)} out of 5, ${product.reviews_count} reviews`">
+                <span class="product-card__star" aria-hidden="true">★</span>
+                <span>{{ product.reviews_avg_rating.toFixed(1) }}</span>
+                <span class="product-card__review-count">({{ product.reviews_count }})</span>
+            </p>
+            <p v-else class="product-card__rating product-card__rating--empty">No reviews yet</p>
             <p v-if="addedToBag" class="product-card__added" role="status">Added to bag · <Link href="/cart">View bag</Link></p>
 
             <div class="product-card__footer">

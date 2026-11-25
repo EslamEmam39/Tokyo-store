@@ -14,6 +14,19 @@ class ProductIndexTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_new_arrivals_filter_uses_creation_time_and_excludes_old_products(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true]);
+        $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike', 'is_active' => true]);
+        $guide = SizeGuide::create(['name' => 'Men']);
+        $base = ['category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 100, 'is_active' => true];
+        $old = Product::create($base + ['name' => ['en' => 'Old'], 'slug' => 'old']);
+        $old->forceFill(['created_at' => now()->subDays(30)])->save();
+        Product::create($base + ['name' => ['en' => 'New'], 'slug' => 'new']);
+        $this->get('/products?new_arrivals=1&category=shoes')->assertInertia(fn (Assert $page) => $page->has('products.data', 1)->where('products.data.0.name', 'New')->where('filters.new_arrivals', '1'));
+    }
+
     public function test_catalog_filters_visible_products_and_sorts_prices(): void
     {
         config(['inertia.testing.ensure_pages_exist' => false]);

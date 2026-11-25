@@ -45,7 +45,7 @@ defineProps<{ categories: CategoryTile[] }>();
 <style scoped>
 .cats {
     padding-block: 64px;
-    background: var(--sf-soft);
+    background: #fff;
 }
 
 .cats__head {

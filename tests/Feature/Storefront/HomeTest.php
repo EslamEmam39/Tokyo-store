@@ -15,6 +15,67 @@ class HomeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_arrival_categories_select_their_own_latest_products(): void
+    {
+        $running = Category::create(['name' => ['en' => 'Running'], 'slug' => 'running', 'is_active' => true]);
+        $casual = Category::create(['name' => ['en' => 'Casual'], 'slug' => 'casual', 'is_active' => true]);
+        $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike', 'is_active' => true]);
+        $guide = SizeGuide::create(['name' => 'Men']);
+        $base = ['brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 100, 'is_active' => true];
+        Product::create($base + ['category_id' => $running->id, 'name' => ['en' => 'Runner'], 'slug' => 'runner']);
+        for ($i = 0; $i < 7; $i++) {
+            Product::create($base + ['category_id' => $casual->id, 'name' => ['en' => 'Casual '.$i], 'slug' => 'casual-'.$i]);
+        }
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->has('newArrivals', 6)->where('newArrivalsByCategory.0.slug', 'running')->has('newArrivalsByCategory.0.products', 1)->where('newArrivalsByCategory.0.products.0.name', 'Runner')->has('newArrivalsByCategory.1.products', 6));
+    }
+
+    public function test_limited_drop_state_is_returned_for_all_product_cards(): void
+    {
+        $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true]);
+        $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike', 'is_active' => true]);
+        $guide = SizeGuide::create(['name' => 'Men']);
+        $product = Product::create(['name' => ['en' => 'Shoe'], 'slug' => 'shoe', 'category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 100, 'is_active' => true, 'is_best_seller' => true]);
+        $this->put('/wishlist/'.$product->id);
+        $paths = ['/' => ['newArrivals.0', 'bestSellers.0'], '/products' => ['products.data.0'], '/categories/shoes' => ['products.0'], '/wishlist' => ['products.0']];
+
+        foreach ([false, true, false] as $state) {
+            $product->update(['is_limited_drop' => $state]);
+            foreach ($paths as $url => $props) {
+                $this->get($url)->assertInertia(function (Assert $page) use ($props, $state) {
+                    foreach ($props as $prop) {
+                        $page->where($prop.'.is_limited_drop', $state);
+                    }
+                });
+            }
+        }
+    }
+
+    public function test_new_badge_expires_after_thirty_days_on_all_product_cards(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true]);
+        $brand = Brand::create(['name' => ['en' => 'Nike'], 'slug' => 'nike', 'is_active' => true]);
+        $guide = SizeGuide::create(['name' => 'Men']);
+        $product = Product::create(['name' => ['en' => 'Shoe'], 'slug' => 'shoe', 'category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 100, 'is_active' => true, 'is_best_seller' => true]);
+        $this->put('/wishlist/'.$product->id);
+
+        $paths = ['/' => ['newArrivals.0', 'bestSellers.0'], '/products' => ['products.data.0'], '/categories/shoes' => ['products.0'], '/wishlist' => ['products.0']];
+        foreach ([true, false] as $isNew) {
+            foreach ($paths as $url => $props) {
+                $this->get($url)->assertInertia(function (Assert $page) use ($props, $isNew) {
+                    foreach ($props as $prop) {
+                        if ($prop === 'newArrivals.0' && ! $isNew) {
+                            $page->has('newArrivals', 0);
+                            continue;
+                        }
+                        $page->where($prop.'.is_new', $isNew);
+                    }
+                });
+            }
+            $this->travel(30)->days();
+        }
+    }
+
     public function test_home_shows_only_active_products_from_active_catalog_entries(): void
     {
         $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true, 'image' => 'categories/shoes.jpg']);

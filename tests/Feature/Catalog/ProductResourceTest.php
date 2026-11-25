@@ -74,10 +74,16 @@ class ProductResourceTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
         $this->get('/admin/products/create')->assertOk();
         Livewire::test(CreateProduct::class)
-            ->fillForm(['name_en' => 'Running Shoe', 'name_ar' => 'حذاء جري', 'description_en' => '<p>A <strong>comfortable</strong> shoe</p>', 'description_ar' => '<p>حذاء <strong>مريح</strong></p>', 'category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 15000, 'is_active' => false, 'is_best_seller' => true, 'variants' => [['color_id' => $color->id, 'size_guide_entry_id' => $entry->id, 'sku' => 'test-42', 'stock' => 3]]])
+            ->fillForm(['name_en' => 'Running Shoe', 'name_ar' => 'حذاء جري', 'description_en' => '<p>A <strong>comfortable</strong> shoe</p>', 'description_ar' => '<p>حذاء <strong>مريح</strong></p>', 'details_en' => '<p>Leather upper</p>', 'details_ar' => '<p>جزء علوي من الجلد</p>', 'category_id' => $category->id, 'brand_id' => $brand->id, 'size_guide_id' => $guide->id, 'price_piasters' => 15000, 'is_active' => false, 'is_best_seller' => true, 'is_limited_drop' => true, 'variants' => [['color_id' => $color->id, 'size_guide_entry_id' => $entry->id, 'sku' => 'test-42', 'stock' => 3]]])
             ->call('create')->assertHasNoFormErrors();
         $this->assertDatabaseHas('products', ['slug' => 'running-shoe', 'price_piasters' => 15000, 'is_best_seller' => true]);
         $product = \App\Models\Product::where('slug', 'running-shoe')->firstOrFail();
+        $this->assertTrue($product->is_limited_drop);
+        $this->assertSame('<p>Leather upper</p>', $product->getTranslation('details', 'en'));
+        $this->assertSame('<p>جزء علوي من الجلد</p>', $product->getTranslation('details', 'ar'));
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])->fillForm(['is_limited_drop' => false, 'details_en' => '<p>Updated details</p>'])->call('save')->assertHasNoFormErrors();
+        $this->assertFalse($product->fresh()->is_limited_drop);
+        $this->assertSame('<p>Updated details</p>', $product->fresh()->getTranslation('details', 'en'));
         $this->assertSame('<p>A <strong>comfortable</strong> shoe</p>', $product->getTranslation('description', 'en'));
         $this->assertSame('<p>حذاء <strong>مريح</strong></p>', $product->getTranslation('description', 'ar'));
         $this->assertDatabaseHas('product_variants', ['sku' => 'test-42', 'size_guide_id' => $guide->id, 'size_guide_entry_id' => $entry->id, 'stock' => 3]);
