@@ -6,6 +6,7 @@ use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\NewsletterController;
 use App\Http\Controllers\Cart\CartController;
 use App\Http\Controllers\Wishlist\WishlistController;
+use App\Http\Controllers\Review\ReviewController;
 
 Route::get('/', HomeController::class)->name('home');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');
@@ -23,3 +24,5 @@ Route::delete('/cart/items/{item}', [CartController::class, 'destroy'])->name('c
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
 Route::put('/wishlist/{product}', [WishlistController::class, 'store'])->name('wishlist.store');
 Route::delete('/wishlist/{product}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->middleware('throttle:5,1')->name('reviews.store');
+Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->middleware('throttle:30,1')->name('reviews.helpful');
