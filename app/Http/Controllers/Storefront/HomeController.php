@@ -18,7 +18,7 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->whereHas('category', fn ($query) => $query->where('is_active', true))
             ->whereHas('brand', fn ($query) => $query->where('is_active', true))
-            ->with(['brand', 'category', 'images', 'variants.color']);
+            ->with(['brand', 'category', 'images', 'variants.color.primaryColor', 'variants.color.secondaryColor', 'variants.sizeGuideEntry']);
 
         $format = fn ($products) => $products->map(fn (Product $product): array => [
                 'id' => $product->id,
@@ -29,6 +29,7 @@ class HomeController extends Controller
                 'price_piasters' => $product->price_piasters,
                 'original_price_piasters' => $product->original_price_piasters,
                 'image_url' => $product->images->first() ? Storage::disk('public')->url($product->images->first()->path) : null,
+                'variants' => $product->variants->map(fn ($variant): array => ['id' => $variant->id, 'color_id' => $variant->color_id, 'size' => $variant->sizeGuideEntry->us, 'stock' => $variant->stock]),
                 'images' => $product->images->map(fn ($image): array => [
                     'url' => Storage::disk('public')->url($image->path),
                     'color_id' => $image->color_id,
@@ -36,7 +37,8 @@ class HomeController extends Controller
                 'colors' => $product->variants->map(fn ($variant) => $variant->color)->unique('id')->values()->map(fn ($color): array => [
                     'id' => $color->id,
                     'name' => $color->getTranslation('name', app()->getLocale()),
-                    'hex_code' => $color->hex_code,
+                    'hex_code' => $color->primaryColor?->hex_code ?? $color->hex_code,
+                    'secondary_hex_code' => $color->secondaryColor?->hex_code,
                     'image_url' => ($image = $product->images->firstWhere('color_id', $color->id)) ? Storage::disk('public')->url($image->path) : null,
                 ]),
             ]);

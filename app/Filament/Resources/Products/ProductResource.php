@@ -89,7 +89,7 @@ class ProductResource extends Resource
 
                 return $data;
             })->schema([
-                Select::make('color_id')->label('Color')->options(fn () => Color::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->required()->exists('colors', 'id'),
+                Select::make('color_id')->label('Colorway')->helperText('Choose a single or combined option from Catalog → Colors.')->options(fn () => Color::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->required()->exists('colors', 'id'),
                 Select::make('size_guide_entry_id')->label('US size')->options(fn (Get $get) => SizeGuideEntry::where('size_guide_id', $get('../../size_guide_id'))->pluck('us', 'id'))->required()->exists(table: 'size_guide_entries', column: 'id', modifyRuleUsing: fn ($rule, Get $get) => $rule->where('size_guide_id', $get('../../size_guide_id'))),
                 TextInput::make('sku')->required()->maxLength(255)->distinct()->unique(table: 'product_variants', column: 'sku', ignoreRecord: true),
                 TextInput::make('stock')->required()->integer()->minValue(0)->default(0),
@@ -98,7 +98,7 @@ class ProductResource extends Resource
             Section::make('Product images')->description('Upload images and optionally assign a color.')->schema([
             Repeater::make('images')->relationship()->orderColumn('sort_order')->schema([
                 FileUpload::make('path')->label('Image')->image()->disk('public')->visibility('public')->directory('products')->maxSize(5120)->required(),
-                Select::make('color_id')->label('Color (optional)')->options(fn () => Color::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->exists('colors', 'id'),
+                Select::make('color_id')->label('Colorway (optional)')->options(fn () => Color::all()->mapWithKeys(fn ($item) => [$item->id => $item->getTranslation('name', 'en')]))->exists('colors', 'id'),
             ])->defaultItems(0),
             ]),
             Section::make('English description')->schema([

@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { ChevronDown, Minus, PenLine, Plus, Ruler, Share2, ShoppingBag, ThumbsUp } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import ProductCard from '@/components/Catalog/ProductCard.vue';
+import HeartButton from '@/components/Wishlist/HeartButton.vue';
 import Layout from '@/layouts/Storefront/Layout.vue';
 import type { StorefrontProduct } from '@/types/catalog';
 
 interface ProductImage { url: string; color_id: number | null }
-interface Variant { id: number; color_id: number; color: string; hex_code: string | null; size_id: number; us: string; stock: number }
+interface Variant { id: number; color_id: number; color: string; hex_code: string | null; secondary_hex_code: string | null; size_id: number; us: string; stock: number }
 interface SizeRow { us: string; uk: string; eu: string; cm: string }
 interface Product {
-    name: string; description: string; slug: string; brand: string; category: string;
+    id: number; name: string; description: string; slug: string; brand: string; category: string;
     price_piasters: number; original_price_piasters: number | null;
     images: ProductImage[]; variants: Variant[]; size_guide: SizeRow[];
 }
@@ -29,13 +30,13 @@ const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'E
 const formatPrice = (piasters: number) => money.format(piasters / 100);
 
 const colors = computed(() => {
-    const seen = new Map<number, { id: number; name: string; hex: string | null; image: string | null; inStock: boolean }>();
+    const seen = new Map<number, { id: number; name: string; hex: string | null; secondaryHex: string | null; image: string | null; inStock: boolean }>();
     for (const v of props.product.variants) {
         const existing = seen.get(v.color_id);
         if (existing) existing.inStock ||= v.stock > 0;
         else {
             seen.set(v.color_id, {
-                id: v.color_id, name: v.color, hex: v.hex_code, inStock: v.stock > 0,
+                id: v.color_id, name: v.color, hex: v.hex_code, secondaryHex: v.secondary_hex_code, inStock: v.stock > 0,
                 image: props.product.images.find((i) => i.color_id === v.color_id)?.url ?? null,
             });
         }
@@ -51,6 +52,14 @@ const sizes = computed(() => props.product.variants.filter((v) => v.color_id ===
 const selectedVariantId = ref<number | null>(null);
 const selectedVariant = computed(() => sizes.value.find((v) => v.id === selectedVariantId.value) ?? null);
 const qty = ref(1);
+const cartForm = useForm<{ variant_id: number | null; quantity: number }>({ variant_id: null, quantity: 1 });
+const addedToBag = ref(false);
+function addToBag() {
+    cartForm.variant_id = selectedVariantId.value;
+    cartForm.quantity = qty.value;
+    addedToBag.value = false;
+    cartForm.post('/cart/items', { preserveScroll: true, onSuccess: () => { addedToBag.value = true; window.dispatchEvent(new Event('cart:open')); } });
+}
 watch(selectedColorId, () => (selectedVariantId.value = null));
 watch(selectedVariantId, () => (qty.value = 1));
 const changeQty = (delta: number) => {
@@ -118,6 +127,7 @@ const distributionRows = computed(() => {
                             :alt="`${product.name} - ${selectedColor?.name ?? ''}`" />
                         <span v-if="hasDiscount" class="pd__badge">-{{ discountPercent }}% off</span>
                         <div class="pd__tools">
+                            <HeartButton :product-id="product.id" />
                             <button type="button" :aria-label="shared ? 'Link copied' : 'Share'" @click="share">
                                 <Share2 :size="15" />
                             </button>
@@ -152,7 +162,7 @@ const distributionRows = computed(() => {
                             <button v-for="color in colors" :key="color.id" type="button" :title="color.name"
                                 :aria-label="color.name" :aria-pressed="color.id === selectedColorId"
                                 :class="{ 'is-active': color.id === selectedColorId, 'is-out': !color.inStock }"
-                                :style="color.hex ? { backgroundColor: color.hex } : undefined" @click="selectedColorId = color.id">
+                                :style="color.hex ? { background: color.secondaryHex ? `linear-gradient(135deg, ${color.hex} 50%, ${color.secondaryHex} 50%)` : color.hex } : undefined" @click="selectedColorId = color.id">
                                 <img v-if="color.image" :src="color.image" alt="" />
                                 <span v-else-if="!color.hex">{{ color.name }}</span>
                             </button>
@@ -211,11 +221,13 @@ const distributionRows = computed(() => {
                                 <Plus :size="12" />
                             </button>
                         </div>
-                        <button type="button" class="pd__add" disabled>
+                        <button type="button" class="pd__add" :disabled="!selectedVariant || cartForm.processing" @click="addToBag">
                             <ShoppingBag :size="14" />
-                            Cart coming soon
+                            Add to bag
                         </button>
                     </div>
+                    <p v-if="cartForm.errors.quantity || cartForm.errors.variant_id" role="alert">{{ cartForm.errors.quantity || cartForm.errors.variant_id }}</p>
+                    <p v-if="addedToBag" role="status">Added to your bag. <Link href="/cart">View bag</Link></p>
 
 
                     <details v-if="product.description" class="pd__acc" open>

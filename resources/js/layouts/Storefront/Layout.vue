@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Header from '@/components/Storefront/Header.vue';
 import Footer from '@/components/Storefront/Footer.vue';
+import CartDrawer from '@/components/Cart/Drawer.vue';
 
 </script>
 
@@ -11,5 +12,6 @@ import Footer from '@/components/Storefront/Footer.vue';
             <slot />
         </main>
         <Footer />
+        <CartDrawer />
     </div>
 </template>

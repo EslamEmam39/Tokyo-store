@@ -4,11 +4,14 @@ import { computed, ref } from 'vue';
 import { Menu, Search, X } from 'lucide-vue-next';
 
 type NavigationItem = { name: string; slug: string };
-const page = usePage<{ navigation?: { categories: NavigationItem[]; brands: NavigationItem[] } }>();
+const page = usePage<{ navigation?: { categories: NavigationItem[]; brands: NavigationItem[] }; cartItems?: { quantity: number }[]; wishlistIds?: number[] }>();
 const navigation = computed(() => page.props.navigation ?? { categories: [], brands: [] });
 const menuOpen = ref(false);
 const searchOpen = ref(false);
 const query = ref('');
+const cartCount = computed(() => (page.props.cartItems ?? []).reduce((total, item) => total + item.quantity, 0));
+const wishlistCount = computed(() => (page.props.wishlistIds ?? []).length);
+function openCart() { window.dispatchEvent(new Event('cart:open')); }
 
 function search() {
     const value = query.value.trim();
@@ -50,8 +53,8 @@ function search() {
             <div class="site-header__actions" aria-label="Store tools">
                 <button type="button" aria-label="Search products" :aria-expanded="searchOpen" aria-controls="header-search" @click="searchOpen = !searchOpen"><Search :size="20" /></button>
                 <button type="button" disabled aria-label="Account coming soon"><img src="/images/storefront/account.svg" alt=""></button>
-                <button type="button" disabled aria-label="Wishlist coming soon"><img src="/images/storefront/wishlist.svg" alt=""></button>
-                <button type="button" disabled aria-label="Shopping cart coming soon"><img src="/images/storefront/bag.svg" alt=""></button>
+                <Link href="/wishlist" class="site-header__wishlist" :aria-label="`Wishlist, ${wishlistCount} items`"><img src="/images/storefront/wishlist.svg" alt=""><span v-if="wishlistCount" class="site-header__count">{{ wishlistCount }}</span></Link>
+                <button type="button" class="site-header__bag" :aria-label="`Shopping cart, ${cartCount} items`" @click="openCart"><img src="/images/storefront/bag.svg" alt=""><span v-if="cartCount" class="site-header__count">{{ cartCount }}</span></button>
                 <button type="button" class="site-header__menu-toggle" :aria-label="menuOpen ? 'Close menu' : 'Open menu'" :aria-expanded="menuOpen" aria-controls="header-navigation" @click="menuOpen = !menuOpen"><X v-if="menuOpen" :size="22" /><Menu v-else :size="22" /></button>
             </div>
         </div>

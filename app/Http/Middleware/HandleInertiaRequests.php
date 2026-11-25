@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Services\Cart\CartService;
+use App\Services\Wishlist\WishlistService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,6 +42,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'cartItems' => fn (): array => app(CartService::class)->items($request),
+            'wishlistIds' => fn (): array => app(WishlistService::class)->ids($request),
             'navigation' => fn (): array => [
                 'categories' => Category::where('is_active', true)->orderBy('id')->get()->map(fn ($item) => ['name' => $item->getTranslation('name', app()->getLocale()), 'slug' => $item->slug]),
                 'brands' => Brand::where('is_active', true)->orderBy('id')->get()->map(fn ($item) => ['name' => $item->getTranslation('name', app()->getLocale()), 'slug' => $item->slug]),

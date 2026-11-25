@@ -1,11 +1,28 @@
 <script setup lang="ts">
 import type { StorefrontProduct } from '@/types/catalog';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
+import HeartButton from '@/components/Wishlist/HeartButton.vue';
+import { Eye } from 'lucide-vue-next';
 
 
 const props = defineProps<{ product: StorefrontProduct }>();
 const selectedColor = ref<number | null>(null);
+const quickBag = ref<HTMLDialogElement | null>(null);
+const bagColor = ref<number | null>(null);
+const addedToBag = ref(false);
+const bagForm = useForm<{ variant_id: number | null; quantity: number }>({ variant_id: null, quantity: 1 });
+const bagVariants = computed(() => props.product.variants.filter((variant) => variant.color_id === bagColor.value));
+function openBag() {
+    addedToBag.value = false;
+    bagColor.value = selectedColor.value ?? props.product.colors.find((color) => props.product.variants.some((variant) => variant.color_id === color.id && variant.stock > 0))?.id ?? null;
+    bagForm.reset();
+    bagForm.clearErrors();
+    quickBag.value?.showModal();
+}
+function addToBag() {
+    bagForm.post('/cart/items', { preserveScroll: true, onSuccess: () => { quickBag.value?.close(); addedToBag.value = true; window.dispatchEvent(new Event('cart:open')); } });
+}
 const imageIndex = ref(0);
 let rotation: ReturnType<typeof setInterval> | undefined;
 const images = computed(() => {
@@ -47,22 +64,39 @@ const price = (amount: number) => new Intl.NumberFormat('en-EG', {
 
 <template>
     <article class="product-card">
+        <div class="product-card__media">
         <Link :href="productUrl" class="product-card__image" @pointerenter="startRotation" @pointerleave="stopRotation">
             <img v-if="displayedImage" :src="displayedImage" :alt="product.name">
             <span v-else class="store-muted">No image available</span>
             <span v-if="discount" class="product-card__discount">-{{ discount }}%</span>
         </Link>
+        <div class="product-card__actions">
+            <button class="product-card__quick" type="button" @click="openBag">Quick bag</button>
+            <Link :href="productUrl" class="product-card__view" :aria-label="`View ${product.name} details`" title="View details"><Eye :size="18" /></Link>
+        </div>
+        <HeartButton class="product-card__heart" :product-id="product.id" />
+        </div>
+        <dialog ref="quickBag" class="quick-bag" :aria-label="`Add ${product.name} to bag`" @click.self="quickBag?.close()">
+            <form @submit.prevent="addToBag">
+                <div class="quick-bag__heading"><strong>{{ product.name }}</strong><button type="button" aria-label="Close" @click="quickBag?.close()">✕</button></div>
+                <label>Color<select v-model="bagColor" @change="bagForm.variant_id = null"><option :value="null" disabled>Select color</option><option v-for="color in product.colors" :key="color.id" :value="color.id">{{ color.name }}</option></select></label>
+                <label>US size<select v-model="bagForm.variant_id" required><option :value="null" disabled>Select size</option><option v-for="variant in bagVariants" :key="variant.id" :value="variant.id" :disabled="variant.stock < 1">{{ variant.size }}{{ variant.stock < 1 ? ' — out of stock' : '' }}</option></select></label>
+                <p v-if="bagForm.errors.variant_id || bagForm.errors.quantity" role="alert">{{ bagForm.errors.variant_id || bagForm.errors.quantity }}</p>
+                <button class="sf-btn sf-btn--dark" type="submit" :disabled="bagForm.processing || !bagForm.variant_id">Add to bag</button>
+            </form>
+        </dialog>
         <div class="product-card__info">
             <p class="product-card__brand">{{ product.brand }} <span>· {{ product.category }}</span></p>
             <h3>
                 <Link :href="productUrl">{{ product.name }}</Link>
             </h3>
+            <p v-if="addedToBag" class="product-card__added" role="status">Added to bag · <Link href="/cart">View bag</Link></p>
 
             <div class="product-card__footer">
                 <div v-if="product.colors.length" class="product-card__colors" aria-label="Available colors">
                     <button v-for="color in product.colors" :key="color.id" type="button"
                         :class="{ 'product-card__swatch': color.hex_code }"
-                        :style="color.hex_code ? { backgroundColor: color.hex_code } : undefined" :title="color.name"
+                        :style="color.hex_code ? { background: color.secondary_hex_code ? `linear-gradient(135deg, ${color.hex_code} 50%, ${color.secondary_hex_code} 50%)` : color.hex_code } : undefined" :title="color.name"
                         :aria-label="color.name" :aria-pressed="selectedColor === color.id"
                         @click="selectedColor = color.id"><span v-if="!color.hex_code">{{ color.name }}</span></button>
                     <span class="product-card__count">{{ product.colors.length }} {{ product.colors.length === 1 ?

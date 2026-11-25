@@ -34,7 +34,7 @@ class ProductController extends Controller
         $query = Product::query()->where('is_active', true)
             ->whereHas('brand', fn ($q) => $q->where('is_active', true))
             ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->with(['brand', 'category', 'images', 'variants.color']);
+            ->with(['brand', 'category', 'images', 'variants.color.primaryColor', 'variants.color.secondaryColor', 'variants.sizeGuideEntry']);
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(fn ($q) => $q->where('name->en', 'like', '%'.$search.'%')->orWhere('name->ar', 'like', '%'.$search.'%'));
@@ -47,7 +47,7 @@ class ProductController extends Controller
         if (isset($filters['max_price'])) $query->where('price_piasters', '<=', (int) round($filters['max_price'] * 100));
         if (! empty($filters['color']) || ! empty($filters['size']) || ! empty($filters['in_stock'])) {
             $query->whereHas('variants', function ($q) use ($filters): void {
-                if (! empty($filters['color'])) $q->where('color_id', $filters['color']);
+                if (! empty($filters['color'])) $q->whereHas('color', fn ($color) => $color->whereKey($filters['color'])->orWhere('primary_color_id', $filters['color'])->orWhere('secondary_color_id', $filters['color']));
                 if (! empty($filters['size'])) $q->whereHas('sizeGuideEntry', fn ($s) => $s->where('us', $filters['size']));
                 if (! empty($filters['in_stock'])) $q->where('stock', '>', 0);
             });
@@ -62,9 +62,10 @@ class ProductController extends Controller
             'brand' => $product->brand->getTranslation('name', app()->getLocale()), 'category' => $product->category->getTranslation('name', app()->getLocale()),
             'price_piasters' => $product->price_piasters, 'original_price_piasters' => $product->original_price_piasters,
             'image_url' => $product->images->first() ? Storage::disk('public')->url($product->images->first()->path) : null,
+            'variants' => $product->variants->map(fn ($variant): array => ['id' => $variant->id, 'color_id' => $variant->color_id, 'size' => $variant->sizeGuideEntry->us, 'stock' => $variant->stock]),
             'images' => $product->images->map(fn ($image): array => ['url' => Storage::disk('public')->url($image->path), 'color_id' => $image->color_id]),
             'colors' => $product->variants->map(fn ($variant) => $variant->color)->unique('id')->values()->map(fn ($color): array => [
-                'id' => $color->id, 'name' => $color->getTranslation('name', app()->getLocale()), 'hex_code' => $color->hex_code,
+                'id' => $color->id, 'name' => $color->getTranslation('name', app()->getLocale()), 'hex_code' => $color->primaryColor?->hex_code ?? $color->hex_code, 'secondary_hex_code' => $color->secondaryColor?->hex_code,
                 'image_url' => ($image = $product->images->firstWhere('color_id', $color->id)) ? Storage::disk('public')->url($image->path) : null,
             ]),
         ]);
@@ -73,7 +74,7 @@ class ProductController extends Controller
             'products' => $products, 'filters' => (object) $filters,
             'categories' => Category::where('is_active', true)->get()->map(fn ($c) => ['slug' => $c->slug, 'name' => $c->getTranslation('name', app()->getLocale())]),
             'brands' => Brand::where('is_active', true)->get()->map(fn ($b) => ['slug' => $b->slug, 'name' => $b->getTranslation('name', app()->getLocale())]),
-            'colors' => Color::all()->map(fn ($c) => ['id' => $c->id, 'name' => $c->getTranslation('name', app()->getLocale())]),
+            'colors' => Color::whereNull('primary_color_id')->whereNull('secondary_color_id')->get()->map(fn ($c) => ['id' => $c->id, 'name' => $c->getTranslation('name', app()->getLocale())]),
         ]);
     }
     public function category(string $slug): Response
@@ -81,7 +82,7 @@ class ProductController extends Controller
         $category = Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
         $products = Product::query()->where('category_id', $category->id)->where('is_active', true)
             ->whereHas('brand', fn ($query) => $query->where('is_active', true))
-            ->with(['brand', 'category', 'images', 'variants.color'])->latest('id')->get();
+            ->with(['brand', 'category', 'images', 'variants.color.primaryColor', 'variants.color.secondaryColor', 'variants.sizeGuideEntry'])->latest('id')->get();
 
         return Inertia::render('products/Category', [
             'category' => $category->getTranslation('name', app()->getLocale()),
@@ -94,11 +95,13 @@ class ProductController extends Controller
                 'price_piasters' => $product->price_piasters,
                 'original_price_piasters' => $product->original_price_piasters,
                 'image_url' => $product->images->first() ? Storage::disk('public')->url($product->images->first()->path) : null,
+                'variants' => $product->variants->map(fn ($variant): array => ['id' => $variant->id, 'color_id' => $variant->color_id, 'size' => $variant->sizeGuideEntry->us, 'stock' => $variant->stock]),
                 'images' => $product->images->map(fn ($image): array => ['url' => Storage::disk('public')->url($image->path), 'color_id' => $image->color_id]),
                 'colors' => $product->variants->map(fn ($variant) => $variant->color)->unique('id')->values()->map(fn ($color): array => [
                     'id' => $color->id,
                     'name' => $color->getTranslation('name', app()->getLocale()),
-                    'hex_code' => $color->hex_code,
+                    'hex_code' => $color->primaryColor?->hex_code ?? $color->hex_code,
+                    'secondary_hex_code' => $color->secondaryColor?->hex_code,
                     'image_url' => ($image = $product->images->firstWhere('color_id', $color->id)) ? Storage::disk('public')->url($image->path) : null,
                 ]),
             ]),
@@ -112,10 +115,11 @@ class ProductController extends Controller
             ->where('is_active', true)
             ->whereHas('brand', fn ($query) => $query->where('is_active', true))
             ->whereHas('category', fn ($query) => $query->where('is_active', true))
-            ->with(['brand', 'category', 'images', 'variants.color', 'variants.sizeGuideEntry', 'sizeGuide.entries'])
+            ->with(['brand', 'category', 'images', 'variants.color.primaryColor', 'variants.color.secondaryColor', 'variants.sizeGuideEntry', 'sizeGuide.entries'])
             ->firstOrFail();
 
         return Inertia::render('products/Show', ['product' => [
+            'id' => $product->id,
             'name' => $product->getTranslation('name', app()->getLocale()),
             'description' => Str::sanitizeHtml($product->getTranslation('description', app()->getLocale()) ?? ''),
             'slug' => $product->slug,
@@ -131,7 +135,8 @@ class ProductController extends Controller
                 'id' => $variant->id,
                 'color_id' => $variant->color_id,
                 'color' => $variant->color->getTranslation('name', app()->getLocale()),
-                'hex_code' => $variant->color->hex_code,
+                'hex_code' => $variant->color->primaryColor?->hex_code ?? $variant->color->hex_code,
+                'secondary_hex_code' => $variant->color->secondaryColor?->hex_code,
                 'size_id' => $variant->size_guide_entry_id,
                 'us' => $variant->sizeGuideEntry->us,
                 'stock' => $variant->stock,
