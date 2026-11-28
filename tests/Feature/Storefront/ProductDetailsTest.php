@@ -27,8 +27,7 @@ class ProductDetailsTest extends TestCase
         StoreBenefit::create(['text' => ['en' => 'Shipping', 'ar' => 'الشحن'], 'icon' => 'shipping', 'sort_order' => 1, 'is_active' => true]);
         StoreBenefit::create(['text' => ['en' => 'Hidden', 'ar' => 'مخفي'], 'icon' => 'shield', 'sort_order' => 0, 'is_active' => false]);
         $this->get('/products/shoe')->assertInertia(fn (Assert $page) => $page->has('benefits', 2)->where('benefits.0.text', 'Shipping')->where('benefits.1.icon', 'return'));
-        app()->setLocale('ar');
-        $this->get('/products/shoe')->assertInertia(fn (Assert $page) => $page->where('benefits.0.text', 'الشحن')->where('benefits.1.text', 'الإرجاع'));
+        $this->withSession(['storefront_locale' => 'ar'])->get('/products/shoe')->assertInertia(fn (Assert $page) => $page->where('benefits.0.text', 'الشحن')->where('benefits.1.text', 'الإرجاع'));
     }
 
     public function test_related_products_are_visible_in_the_same_category_and_exclude_current_product(): void

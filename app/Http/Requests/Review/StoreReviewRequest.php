@@ -24,4 +24,14 @@ class StoreReviewRequest extends FormRequest
             'body' => ['required', 'string', 'max:2000']
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'author.required' => __('review.author'), 'author.string' => __('review.author'), 'author.max' => __('review.author'),
+            'rating.required' => __('review.rating'), 'rating.integer' => __('review.rating'), 'rating.between' => __('review.rating'),
+            'title.required' => __('review.title'), 'title.string' => __('review.title'), 'title.max' => __('review.title'),
+            'body.required' => __('review.body'), 'body.string' => __('review.body'), 'body.max' => __('review.body'),
+        ];
+    }
 }

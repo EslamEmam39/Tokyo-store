@@ -16,6 +16,12 @@ class ReviewTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_review_errors_follow_the_selected_language(): void
+    {
+        $product = $this->product();
+        $this->withSession(['storefront_locale' => 'ar'])->post('/products/'.$product->id.'/reviews', ['rating' => 6])->assertSessionHasErrors(['author' => 'أدخل اسمًا لا يزيد عن 100 حرف.', 'rating' => 'اختر تقييمًا من 1 إلى 5.', 'title' => 'أدخل عنوانًا لا يزيد عن 150 حرفًا.', 'body' => 'أدخل تقييمًا لا يزيد عن 2000 حرف.']);
+    }
+
     private function product(): Product
     {
         $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true]);
