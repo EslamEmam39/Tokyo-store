@@ -2,22 +2,22 @@
 import { Link } from '@inertiajs/vue3';
 
 const columns: { title: string; links: { label: string; href?: string }[] }[] = [
-    { title: 'Shop', links: [
-        { label: 'All Products', href: '/products' },
-        { label: 'New In', href: '/#new-arrivals' },
-        { label: 'Best Sellers', href: '/#best-sellers' },
-        { label: 'Categories', href: '/#shop-by-category' },
+    { title: 'footer.shop', links: [
+        { label: 'footer.all', href: '/products' },
+        { label: 'footer.newIn', href: '/#new-arrivals' },
+        { label: 'footer.best', href: '/#best-sellers' },
+        { label: 'footer.categories', href: '/#shop-by-category' },
     ] },
-    { title: 'Customer Care', links: [
-        { label: 'Contact Us' }, { label: 'Shipping & Delivery' }, { label: 'Returns & Exchanges' },
-        { label: 'Size Guide' }, { label: 'Track Order' }, { label: 'FAQ' },
+    { title: 'footer.care', links: [
+        { label: 'footer.contact' }, { label: 'footer.shipping' }, { label: 'footer.returns' },
+        { label: 'footer.size' }, { label: 'footer.track' }, { label: 'footer.faq' },
     ] },
-    { title: 'Company', links: [
-        { label: 'About Us' }, { label: 'Our Stores' }, { label: 'Careers' },
-        { label: 'Sustainability' }, { label: 'Press' },
+    { title: 'footer.company', links: [
+        { label: 'footer.about' }, { label: 'footer.stores' }, { label: 'footer.careers' },
+        { label: 'footer.sustainability' }, { label: 'footer.press' },
     ] },
-    { title: 'Help', links: [
-        { label: 'Help & FAQ' }, { label: 'Payment Options' }, { label: 'Gift Cards' },
+    { title: 'footer.help', links: [
+        { label: 'footer.helpFaq' }, { label: 'footer.payment' }, { label: 'footer.gift' },
     ] },
 ];
 const year = new Date().getFullYear();
@@ -31,22 +31,22 @@ const year = new Date().getFullYear();
                     <img src="/images/storefront/logo-mark.svg" alt="" width="36" height="36" />
                     <span><strong>TOKYO</strong><small>Brand shoes</small></span>
                 </Link>
-                <p>Step up your style. Own every step. We engineer and curate premium sneakers for culture, court, and street.</p>
+                <p>{{ $t('footer.slogan') }}</p>
             </div>
 
-            <nav v-for="column in columns" :key="column.title" class="footer__col" :aria-label="column.title">
-                <h3>{{ column.title }}</h3>
+            <nav v-for="column in columns" :key="column.title" class="footer__col" :aria-label="$t(column.title)">
+                <h3>{{ $t(column.title) }}</h3>
                 <ul>
                     <li v-for="link in column.links" :key="link.label">
-                        <Link v-if="link.href" :href="link.href">{{ link.label }}</Link>
-                        <span v-else class="footer__unavailable">{{ link.label }} <small>Coming soon</small></span>
+                        <Link v-if="link.href" :href="link.href">{{ $t(link.label) }}</Link>
+                        <span v-else class="footer__unavailable">{{ $t(link.label) }} <small>{{ $t('footer.soon') }}</small></span>
                     </li>
                 </ul>
             </nav>
         </div>
 
         <div class="storefront-container footer__bottom">
-            <p>© {{ year }} Tokyo Brand Shoes. All rights reserved.</p>
+            <p>{{ $t('footer.copyright', { year }) }}</p>
         </div>
     </footer>
 </template>
@@ -79,6 +79,7 @@ const year = new Date().getFullYear();
 }
 .footer__social a:hover { color: #fff; }
 h3 { margin: 0 0 18px; font-family: var(--sf-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+:global(html[dir='rtl']) h3 { font-family: Arial, sans-serif; letter-spacing: normal; }
 .footer__col ul { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .footer__col a, .footer__unavailable { font-size: 12px; color: #a8a8a8; text-decoration: none; }
 .footer__unavailable { color: #777; }

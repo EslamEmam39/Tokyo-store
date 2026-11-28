@@ -117,17 +117,17 @@ const distributionRows = computed(() => {
     <Head :title="product.name" />
     <Layout>
         <main class="pd storefront-container">
-            <nav class="pd__crumbs" aria-label="Breadcrumb">
-                <Link href="/">Home</Link> / <Link :href="`/categories/${encodeURIComponent(product.category_slug)}`">{{ product.category }}</Link> / <strong>{{ product.name }}</strong>
+            <nav class="pd__crumbs" :aria-label="$t('product.breadcrumb')">
+                <Link href="/">{{ $t('catalog.home') }}</Link> / <Link :href="`/categories/${encodeURIComponent(product.category_slug)}`">{{ product.category }}</Link> / <strong>{{ product.name }}</strong>
             </nav>
 
             <div class="pd__grid">
 
-                <section class="pd__gallery" aria-label="Product images">
+                <section class="pd__gallery" :aria-label="$t('product.images')">
                     <ul v-if="gallery.length > 1" class="pd__thumbs">
                         <li v-for="(image, index) in gallery" :key="image.url">
                             <button type="button" :class="{ 'is-active': index === activeImageIndex }"
-                                :aria-label="`Show image ${index + 1}`" :aria-current="index === activeImageIndex"
+                                :aria-label="$t('product.showImage', { number: index + 1 })" :aria-current="index === activeImageIndex"
                                 @click="activeImageIndex = index">
                                 <img :src="image.url" alt="" />
                             </button>
@@ -136,11 +136,11 @@ const distributionRows = computed(() => {
                     <div class="pd__main">
                         <img v-if="activeImage" :key="activeImage.url" :src="activeImage.url"
                             :alt="`${product.name} - ${selectedColor?.name ?? ''}`" />
-                        <span v-else class="pd__no-image">No image available</span>
-                        <span v-if="hasDiscount" class="pd__badge">-{{ discountPercent }}% off</span>
+                        <span v-else class="pd__no-image">{{ $t('card.noImage') }}</span>
+                        <span v-if="hasDiscount" class="pd__badge">{{ $t('product.discount', { percent: discountPercent }) }}</span>
                         <div class="pd__tools">
                             <HeartButton :product-id="product.id" />
-                            <button type="button" :aria-label="shared ? 'Link copied' : 'Share'" @click="share">
+                            <button type="button" :aria-label="$t(shared ? 'product.copied' : 'product.share')" @click="share">
                                 <Share2 :size="15" />
                             </button>
                         </div>
@@ -153,11 +153,11 @@ const distributionRows = computed(() => {
 
                     <p v-if="reviews && reviews.count > 0" class="pd__rating">
                         <span class="stars" :style="{ '--r': reviews.average }" role="img"
-                            :aria-label="`${reviews.average} out of 5`" />
+                            :aria-label="$t('product.stars', { count: reviews.average })" />
                         <b>{{ reviews.average.toFixed(1) }}</b>
-                        <a href="#reviews">({{ reviews.count }} customer reviews)</a>
+                        <a href="#reviews">{{ $t('product.reviews', { count: reviews.count }) }}</a>
                     </p>
-                    <p v-else class="pd__rating pd__rating--empty"><a href="#reviews">No reviews yet</a></p>
+                    <p v-else class="pd__rating pd__rating--empty"><a href="#reviews">{{ $t('card.noReviews') }}</a></p>
 
                     <p class="pd__price">
                         <strong>{{ formatPrice(product.price_piasters) }}</strong>
@@ -168,8 +168,8 @@ const distributionRows = computed(() => {
 
                     <fieldset v-if="colors.length" class="pd__field">
                         <div class="pd__label">
-                            <legend>Colorway: <b>{{ selectedColor?.name }}</b></legend>
-                            <span>{{ colors.length }} {{ colors.length === 1 ? 'color' : 'colors' }} available</span>
+                            <legend>{{ $t('product.colorway') }}: <b>{{ selectedColor?.name }}</b></legend>
+                            <span>{{ $t('product.colorsAvailable', { count: colors.length }) }}</span>
                         </div>
                         <div class="pd__swatches">
                             <button v-for="color in colors" :key="color.id" type="button" :title="color.name"
@@ -184,10 +184,10 @@ const distributionRows = computed(() => {
 
                     <fieldset class="pd__field">
                         <div class="pd__label">
-                            <legend>Select size (US)</legend>
+                            <legend>{{ $t('product.selectSize') }}</legend>
                             <button v-if="product.size_guide.length" type="button" class="pd__link"
                                 @click="showSizeGuide = !showSizeGuide">
-                                <Ruler :size="12" /> Size guide
+                                <Ruler :size="12" /> {{ $t('product.sizeGuide') }}
                             </button>
                         </div>
                         <div class="pd__sizes">
@@ -196,11 +196,11 @@ const distributionRows = computed(() => {
                                 :class="{ 'is-active': variant.id === selectedVariantId }"
                                 @click="selectedVariantId = variant.id">
                                 {{ variant.us }}
-                                <i v-if="variant.stock > 0 && variant.stock <= 5">{{ variant.stock }} left</i>
+                                <i v-if="variant.stock > 0 && variant.stock <= 5">{{ $t('product.remaining', { count: variant.stock }) }}</i>
                             </button>
                         </div>
                         <div v-if="showSizeGuide" class="pd__guide">
-                            <h3><Ruler :size="18" aria-hidden="true" /> International shoe size guide</h3>
+                            <h3><Ruler :size="18" aria-hidden="true" /> {{ $t('product.guideTitle') }}</h3>
                             <table>
                                 <thead>
                                     <tr>
@@ -224,24 +224,24 @@ const distributionRows = computed(() => {
                     </fieldset>
 
                     <div class="pd__buy">
-                        <div class="pd__qty" role="group" aria-label="Quantity">
-                            <button type="button" aria-label="Decrease quantity" :disabled="qty <= 1"
+                        <div class="pd__qty" role="group" :aria-label="$t('product.quantity')">
+                            <button type="button" :aria-label="$t('product.decrease')" :disabled="qty <= 1"
                                 @click="changeQty(-1)">
                                 <Minus :size="12" />
                             </button>
                             <span>{{ qty }}</span>
-                            <button type="button" aria-label="Increase quantity"
+                            <button type="button" :aria-label="$t('product.increase')"
                                 :disabled="!selectedVariant || qty >= selectedVariant.stock" @click="changeQty(1)">
                                 <Plus :size="12" />
                             </button>
                         </div>
                         <button type="button" class="pd__add" :disabled="!selectedVariant || cartForm.processing" @click="addToBag">
                             <ShoppingBag :size="14" />
-                            Add to cart · {{ formatPrice(product.price_piasters * qty) }}
+                            {{ $t('product.add') }} · {{ formatPrice(product.price_piasters * qty) }}
                         </button>
                     </div>
                     <p v-if="cartForm.errors.quantity || cartForm.errors.variant_id" role="alert">{{ cartForm.errors.quantity || cartForm.errors.variant_id }}</p>
-                    <p v-if="addedToBag" role="status">Added to your bag. <Link href="/cart">View bag</Link></p>
+                    <p v-if="addedToBag" role="status">{{ $t('product.added') }} <Link href="/cart">{{ $t('card.viewBag') }}</Link></p>
 
                     <ul v-if="benefits.length" class="pd__perks">
                         <li v-for="benefit in benefits" :key="benefit.id">
@@ -251,13 +251,13 @@ const distributionRows = computed(() => {
                     </ul>
 
                     <details v-if="product.description" class="pd__acc" open>
-                        <summary><span>Product description</span>
+                        <summary><span>{{ $t('product.description') }}</span>
                             <ChevronDown :size="14" />
                         </summary>
                         <div class="pd__rich" v-html="product.description" />
                     </details>
                     <details v-if="product.details && product.details.replace(/<[^>]*>/g, '').trim()" class="pd__acc">
-                        <summary><span>Product details</span>
+                        <summary><span>{{ $t('product.details') }}</span>
                             <ChevronDown :size="14" />
                         </summary>
                         <div class="pd__rich" v-html="product.details" />
@@ -270,12 +270,12 @@ const distributionRows = computed(() => {
                     <div class="pd__score">
                         <strong>{{ reviews.count ? reviews.average.toFixed(1) : '—' }}</strong>
                         <span class="stars stars--lg" :style="{ '--r': reviews.average }" role="img"
-                            :aria-label="`${reviews.average} out of 5`" />
-                        <small>{{ reviews.count ? `Based on ${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}` : 'No reviews yet' }}</small>
+                            :aria-label="$t('product.stars', { count: reviews.average })" />
+                        <small>{{ reviews.count ? $t('product.basedOn', { count: reviews.count }) : $t('card.noReviews') }}</small>
                     </div>
                     <ul class="pd__bars">
                         <li v-for="row in distributionRows" :key="row.stars">
-                            <span>{{ row.stars }} stars</span>
+                            <span>{{ $t('product.starsCount', { count: row.stars }) }}</span>
                             <span class="pd__bar"><i :style="{ width: `${row.percent}%` }" /></span>
                             <span>{{ row.count }}</span>
                         </li>
@@ -283,39 +283,39 @@ const distributionRows = computed(() => {
                     <div class="pd__write">
 
                         <button type="button" class="sf-btn sf-btn--dark" :aria-expanded="reviewOpen" aria-controls="review-form" @click="reviewOpen = !reviewOpen">
-                            <PenLine :size="13" /> Write a review
+                            <PenLine :size="13" /> {{ $t('product.write') }}
                         </button>
-                        <small>No login required · Guests can post instantly</small>
+                        <small>{{ $t('product.guestNote') }}</small>
                     </div>
                 </div>
 
                 <form v-if="reviewOpen" id="review-form" class="review-form" @submit.prevent="submitReview">
-                    <label>Name<input v-model="reviewForm.author" required maxlength="100"><span v-if="reviewForm.errors.author" role="alert">{{ reviewForm.errors.author }}</span></label>
-                    <label>Rating<select v-model.number="reviewForm.rating"><option v-for="rating in 5" :key="rating" :value="rating">{{ rating }} / 5</option></select><span v-if="reviewForm.errors.rating" role="alert">{{ reviewForm.errors.rating }}</span></label>
-                    <label>Title<input v-model="reviewForm.title" required maxlength="150"><span v-if="reviewForm.errors.title" role="alert">{{ reviewForm.errors.title }}</span></label>
-                    <label>Review<textarea v-model="reviewForm.body" required maxlength="2000" rows="4" /><span v-if="reviewForm.errors.body" role="alert">{{ reviewForm.errors.body }}</span></label>
-                    <button class="sf-btn sf-btn--dark" type="submit" :disabled="reviewForm.processing">Submit review</button>
+                    <label>{{ $t('product.name') }}<input v-model="reviewForm.author" required maxlength="100"><span v-if="reviewForm.errors.author" role="alert">{{ reviewForm.errors.author }}</span></label>
+                    <label>{{ $t('product.rating') }}<select v-model.number="reviewForm.rating"><option v-for="rating in 5" :key="rating" :value="rating">{{ rating }} / 5</option></select><span v-if="reviewForm.errors.rating" role="alert">{{ reviewForm.errors.rating }}</span></label>
+                    <label>{{ $t('product.title') }}<input v-model="reviewForm.title" required maxlength="150"><span v-if="reviewForm.errors.title" role="alert">{{ reviewForm.errors.title }}</span></label>
+                    <label>{{ $t('product.review') }}<textarea v-model="reviewForm.body" required maxlength="2000" rows="4" /><span v-if="reviewForm.errors.body" role="alert">{{ reviewForm.errors.body }}</span></label>
+                    <button class="sf-btn sf-btn--dark" type="submit" :disabled="reviewForm.processing">{{ $t('product.submit') }}</button>
                 </form>
 
                 <header class="pd__feedback-head">
-                    <h2>Customer feedback ({{ reviews.count }})</h2>
-                    <span>Showing newest first</span>
+                    <h2>{{ $t('product.feedback', { count: reviews.count }) }}</h2>
+                    <span>{{ $t('product.newest') }}</span>
                 </header>
                 <ul class="pd__list">
                     <li v-for="review in reviews.items" :key="review.id">
                         <div class="pd__review-top">
                             <span class="stars" :style="{ '--r': review.rating }" role="img"
-                                :aria-label="`${review.rating} out of 5`" />
+                                :aria-label="$t('product.stars', { count: review.rating })" />
                             <h3>{{ review.title }}</h3>
                             <p>
                                 <b>{{ review.author }}</b>
-                                <em v-if="review.verified">✓ Verified buyer</em>
+                                <em v-if="review.verified">{{ $t('product.verified') }}</em>
                                 · {{ review.created_at_human }}
                             </p>
                         </div>
                         <p class="pd__review-body">{{ review.body }}</p>
                         <button type="button" class="pd__helpful" :disabled="helpfulBusy === review.id" @click="markHelpful(review.id)">
-                            <ThumbsUp :size="12" /> Helpful ({{ review.helpful }})
+                            <ThumbsUp :size="12" /> {{ $t('product.helpful', { count: review.helpful }) }}
                         </button>
                     </li>
                 </ul>
@@ -323,8 +323,8 @@ const distributionRows = computed(() => {
 
             <section v-if="related?.length" class="pd__related">
                 <header>
-                    <h2>You might also like</h2>
-                    <Link :href="`/products?category=${encodeURIComponent(product.category_slug)}`" class="pd__related-more">View more →</Link>
+                    <h2>{{ $t('product.related') }}</h2>
+                    <Link :href="`/products?category=${encodeURIComponent(product.category_slug)}`" class="pd__related-more">{{ $t('product.viewMore') }} <span aria-hidden="true">{{ $i18n.locale === 'ar' ? '←' : '→' }}</span></Link>
                 </header>
                 <div class="pd__related-grid">
                     <ProductCard v-for="item in related" :key="item.id" :product="item" />
@@ -466,6 +466,9 @@ const distributionRows = computed(() => {
     text-transform: uppercase;
     color: var(--sf-muted);
 }
+:global(html[dir='rtl']) :is(.pd__crumbs, .pd__meta, .pd__label legend, .pd__label span, .pd__link, .pd__acc summary, .pd__related-more, .pd__bars li, .pd__write small, .pd__score small) { font-family: Arial, sans-serif; letter-spacing: normal; }
+:global(html[dir='rtl']) .pd__badge { inset-inline-start: 10px; left: auto; }
+:global(html[dir='rtl']) .pd__tools { inset-inline-end: 10px; right: auto; }
 
 h1 {
     margin: 0;
@@ -894,6 +897,7 @@ legend b {
 
 .pd__bars {
     display: grid;
+    width: 100%;
     gap: 6px;
     margin: 0;
     padding: 0;
@@ -902,12 +906,13 @@ legend b {
 
 .pd__bars li {
     display: grid;
-    grid-template-columns: 44px 1fr 20px;
+    grid-template-columns: minmax(44px, auto) minmax(0, 1fr) 20px;
     align-items: center;
     gap: 10px;
     font-family: var(--sf-font-mono);
     font-size: 8px;
 }
+:global(html[dir='rtl']) .pd__bars li { font-size: 11px; }
 
 .pd__bar {
     height: 5px;

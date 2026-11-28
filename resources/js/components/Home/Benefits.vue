@@ -2,9 +2,9 @@
 import { Headphones, ShieldCheck, Truck } from 'lucide-vue-next';
 
 const benefits = [
-    { icon: Truck, title: 'Shipping', text: 'Delivery details will be available when you place your order.' },
-    { icon: ShieldCheck, title: 'Payment', text: 'Payment options will be shown at checkout.' },
-    { icon: Headphones, title: 'Customer support', text: 'We are here to help with your shopping experience.' },
+    { icon: Truck, title: 'home.shipping', text: 'home.shippingText' },
+    { icon: ShieldCheck, title: 'home.payment', text: 'home.paymentText' },
+    { icon: Headphones, title: 'home.support', text: 'home.supportText' },
 ];
 </script>
 
@@ -14,8 +14,8 @@ const benefits = [
             <li v-for="benefit in benefits" :key="benefit.title">
                 <component :is="benefit.icon" :size="20" :stroke-width="1.75" />
                 <div>
-                    <h3>{{ benefit.title }}</h3>
-                    <p>{{ benefit.text }}</p>
+                    <h3>{{ $t(benefit.title) }}</h3>
+                    <p>{{ $t(benefit.text) }}</p>
                 </div>
             </li>
         </ul>

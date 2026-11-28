@@ -14,9 +14,9 @@ withDefaults(
 );
 
 const stats = [
-    { value: '—', label: 'Happy customers' },
-    { value: '—', label: 'Authentic guarantee' },
-    { value: '—', label: 'Customer rating' },
+    { value: '—', label: 'home.customers' },
+    { value: '—', label: 'home.guarantee' },
+    { value: '—', label: 'home.rating' },
 ];
 
 const showVideo = ref(false);
@@ -44,19 +44,19 @@ onUnmounted(() => motionPreference?.removeEventListener('change', updateMotionPr
         <div class="hero__shade" />
 
         <div class="storefront-container hero__inner">
-            <p class="hero__eyebrow"><Flame :size="15" /> New collection</p>
-            <h1>Move different.<br>Step up.</h1>
-            <p class="hero__description">Premium sneakers for every move you make. Comfort. Style. You. Engineered for the streets, designed for relentless momentum.</p>
+            <p class="hero__eyebrow"><Flame :size="15" /> {{ $t('home.collection') }}</p>
+            <h1>{{ $t('home.heroFirst') }}<br>{{ $t('home.heroSecond') }}</h1>
+            <p class="hero__description">{{ $t('home.heroText') }}</p>
             <div class="hero__actions">
-                <Link :href="shopHref" class="sf-btn sf-btn--light">Shop new in
+                <Link :href="shopHref" class="sf-btn sf-btn--light">{{ $t('home.shopNew') }}
                     <ArrowRight :size="14" />
                 </Link>
-                <Link :href="collectionHref" class="sf-btn sf-btn--ghost">Explore collection</Link>
+                <Link :href="collectionHref" class="sf-btn sf-btn--ghost">{{ $t('home.explore') }}</Link>
             </div>
             <dl class="hero__stats">
                 <div v-for="stat in stats" :key="stat.label">
                     <dt>{{ stat.value }}</dt>
-                    <dd>{{ stat.label }}</dd>
+                    <dd>{{ $t(stat.label) }}</dd>
                 </div>
             </dl>
         </div>
@@ -86,6 +86,7 @@ onUnmounted(() => motionPreference?.removeEventListener('change', updateMotionPr
     inset: 0;
     background: linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.2)), linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent 65%);
 }
+:global(html[dir='rtl']) .hero__shade { background: linear-gradient(270deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.2)), linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent 65%); }
 
 .hero__inner {
     position: relative;

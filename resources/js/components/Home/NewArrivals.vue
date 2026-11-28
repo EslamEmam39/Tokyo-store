@@ -15,22 +15,22 @@ const visibleArrivals = computed(() => activeTab.value === 'all' ? props.product
         <section id="new-arrivals" class="arrivals"><div class="storefront-container">
             <header class="arrivals__head">
                 <div>
-                    <p class="sf-eyebrow arrivals__eyebrow"><Sparkles :size="16" aria-hidden="true" /> Fresh drops &amp; latest silhouettes</p>
-                    <h2 class="sf-title">New arrivals</h2>
+                    <p class="sf-eyebrow arrivals__eyebrow"><Sparkles :size="16" aria-hidden="true" /> {{ $t('home.fresh') }}</p>
+                    <h2 class="sf-title">{{ $t('home.arrivals') }}</h2>
                 </div>
                 <div class="arrivals__tools">
-                    <div class="arrivals__tabs" role="tablist" aria-label="Filter new arrivals">
-                        <button type="button" role="tab" :aria-selected="activeTab === 'all'" :class="{ 'is-active': activeTab === 'all' }" @click="activeTab = 'all'">All</button>
+                    <div class="arrivals__tabs" role="tablist" :aria-label="$t('home.filterArrivals')">
+                        <button type="button" role="tab" :aria-selected="activeTab === 'all'" :class="{ 'is-active': activeTab === 'all' }" @click="activeTab = 'all'">{{ $t('home.all') }}</button>
                         <button v-for="category in categories" :key="category.slug" type="button" role="tab" :aria-selected="category.slug === activeTab" :class="{ 'is-active': category.slug === activeTab }" @click="activeTab = category.slug">{{ category.name }}</button>
                     </div>
-                    <Link href="/products?new_arrivals=1" class="arrivals__all">View all →</Link>
+                    <Link href="/products?new_arrivals=1" class="arrivals__all">{{ $t('home.viewAll') }} <span aria-hidden="true">{{ $i18n.locale === 'ar' ? '←' : '→' }}</span></Link>
                 </div>
             </header>
 
             <div v-if="visibleArrivals.length" class="product-grid">
                 <ProductCard v-for="product in visibleArrivals" :key="product.id" :product="product" />
             </div>
-            <p v-else class="store-muted">New arrivals are coming soon.</p>
+            <p v-else class="store-muted">{{ $t('home.arrivalsEmpty') }}</p>
         </div></section>
 
 </template>

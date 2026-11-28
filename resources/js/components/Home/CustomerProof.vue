@@ -20,8 +20,8 @@ withDefaults(
     }>(),
     {
         rating: '4.9 / 5.0',
-        ratingNote: 'across 2,400+ verified sneakerheads',
-        perks: () => ['100% genuine receipts', 'Instant WhatsApp support', 'Same day dispatch'],
+        ratingNote: '',
+        perks: () => [],
     },
 );
 
@@ -40,16 +40,15 @@ async function openImage(item: ProofItem) {
         <div class="storefront-container">
             <header class="proof__head">
                 <p class="proof__pill">
-                    <Star :size="10" fill="currentColor" /> Real social proof · 100% unfiltered
+                    <Star :size="10" fill="currentColor" /> {{ $t('home.proof') }}
                 </p>
-                <h2 id="proof-title">What our customers say</h2>
-                <p class="proof__intro">Real conversations from our Instagram DMs, WhatsApp and Facebook chats. Trusted
-                    by thousands of sneakerheads.</p>
+                <h2 id="proof-title">{{ $t('home.proofTitle') }}</h2>
+                <p class="proof__intro">{{ $t('home.proofText') }}</p>
             </header>
 
             <ul class="proof__grid">
                 <li v-for="(item, index) in items" :key="item.id" :class="item.theme ? `is-${item.theme}` : (index % 6 < 3 ? 'is-light' : 'is-dark')">
-                    <button class="proof__image" type="button" :aria-label="`Enlarge ${item.alt}`" @click="openImage(item)">
+                    <button class="proof__image" type="button" :aria-label="$t('home.enlarge', { name: item.alt })" @click="openImage(item)">
                         <img :src="item.image" :alt="item.alt" loading="lazy" />
                     </button>
                     <p>
@@ -61,8 +60,8 @@ async function openImage(item: ProofItem) {
                 </li>
             </ul>
 
-            <dialog ref="imageDialog" class="proof__dialog" aria-label="Customer review image" @click.self="imageDialog?.close()">
-                <button type="button" class="proof__close" aria-label="Close image" @click="imageDialog?.close()">
+            <dialog ref="imageDialog" class="proof__dialog" :aria-label="$t('home.proofImage')" @click.self="imageDialog?.close()">
+                <button type="button" class="proof__close" :aria-label="$t('home.closeImage')" @click="imageDialog?.close()">
                     <X :size="22" />
                 </button>
                 <img v-if="selectedItem" :src="selectedItem.image" :alt="selectedItem.alt" />
@@ -71,10 +70,10 @@ async function openImage(item: ProofItem) {
             <footer class="proof__foot">
                 <p>
                     <span class="proof__stars" aria-hidden="true">★★★★★</span>
-                    <b>{{ rating }}</b> {{ ratingNote }}
+                    <b>{{ rating }}</b> {{ ratingNote || $t('home.ratingNote') }}
                 </p>
                 <ul>
-                    <li v-for="perk in perks" :key="perk">/ {{ perk }}</li>
+                    <li v-for="perk in (perks.length ? perks : [$t('home.perkGenuine'), $t('home.perkSupport'), $t('home.perkDispatch')])" :key="perk">/ {{ perk }}</li>
                 </ul>
             </footer>
         </div>

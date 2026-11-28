@@ -14,18 +14,18 @@ const hasDiscounts = computed(() => props.products.some((product) => product.ori
         <header class="best__head">
             <div>
                 <p class="sf-eyebrow">
-                    Most wanted across the globe
-                    <span v-if="hasDiscounts" class="best__tag">Special discounts</span>
+                    {{ $t('home.wanted') }}
+                    <span v-if="hasDiscounts" class="best__tag">{{ $t('home.discounts') }}</span>
                 </p>
-                <h2 class="sf-title">Best sellers</h2>
+                <h2 class="sf-title">{{ $t('home.best') }}</h2>
             </div>
-            <Link href="/products?best_sellers=1" class="best__all">View all →</Link>
+            <Link href="/products?best_sellers=1" class="best__all">{{ $t('home.viewAll') }} <span aria-hidden="true">{{ $i18n.locale === 'ar' ? '←' : '→' }}</span></Link>
         </header>
 
         <div v-if="products.length" class="product-grid">
             <ProductCard v-for="product in products" :key="product.id" :product="product" />
         </div>
-        <p v-else class="store-muted">Best sellers will appear here soon.</p>
+        <p v-else class="store-muted">{{ $t('home.bestEmpty') }}</p>
         </div>
     </section>
 </template>

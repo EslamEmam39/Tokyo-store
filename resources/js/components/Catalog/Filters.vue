@@ -18,23 +18,23 @@ function apply() {
 
 <template>
     <form class="filters" @submit.prevent="apply">
-        <label class="filters__search">Search<input v-model="form.search" type="search" placeholder="Search products"></label>
-        <button class="filters__toggle" type="button" :aria-expanded="open" aria-controls="catalog-filter-options" @click="open = !open">{{ open ? 'Close filters' : 'Filters' }}</button>
+        <label class="filters__search">{{ $t('catalog.search') }}<input v-model="form.search" type="search" :placeholder="$t('catalog.searchProducts')"></label>
+        <button class="filters__toggle" type="button" :aria-expanded="open" aria-controls="catalog-filter-options" @click="open = !open">{{ $t(open ? 'catalog.closeFilters' : 'catalog.filters') }}</button>
         <div id="catalog-filter-options" class="filters__options" :class="{ 'is-open': open }">
-            <h2>REFINE SELECTION</h2>
-            <label>Brand<select v-model="form.brand"><option value="">All brands</option><option v-for="item in brands" :key="item.slug" :value="item.slug">{{ item.name }}</option></select></label>
-            <label class="filters__check"><input v-model="form.in_stock" type="checkbox"> In stock only</label>
-            <button type="button" class="filters__advanced-toggle" :aria-expanded="advanced" aria-controls="catalog-advanced-filters" @click="advanced = !advanced">{{ advanced ? 'Fewer filters' : 'More filters' }}</button>
+            <h2>{{ $t('catalog.refine') }}</h2>
+            <label>{{ $t('catalog.brand') }}<select v-model="form.brand"><option value="">{{ $t('catalog.allBrands') }}</option><option v-for="item in brands" :key="item.slug" :value="item.slug">{{ item.name }}</option></select></label>
+            <label class="filters__check"><input v-model="form.in_stock" type="checkbox"> {{ $t('catalog.inStock') }}</label>
+            <button type="button" class="filters__advanced-toggle" :aria-expanded="advanced" aria-controls="catalog-advanced-filters" @click="advanced = !advanced">{{ $t(advanced ? 'catalog.fewer' : 'catalog.more') }}</button>
             <div id="catalog-advanced-filters" class="filters__advanced" :class="{ 'is-open': advanced }">
-                <label>Color<select v-model="form.color"><option value="">All colors</option><option v-for="item in colors" :key="item.id" :value="item.id">{{ item.name }}</option></select></label>
-                <label>US size<input v-model="form.size" type="text" placeholder="e.g. 8.5"></label>
-                <label>Minimum price (EGP)<input v-model="form.min_price" type="number" min="0" step="0.01"></label>
-                <label>Maximum price (EGP)<input v-model="form.max_price" type="number" min="0" step="0.01"></label>
+                <label>{{ $t('catalog.color') }}<select v-model="form.color"><option value="">{{ $t('catalog.allColors') }}</option><option v-for="item in colors" :key="item.id" :value="item.id">{{ item.name }}</option></select></label>
+                <label>{{ $t('catalog.size') }}<input v-model="form.size" type="text" :placeholder="$t('catalog.exampleSize')"></label>
+                <label>{{ $t('catalog.min') }}<input v-model="form.min_price" type="number" min="0" step="0.01"></label>
+                <label>{{ $t('catalog.max') }}<input v-model="form.max_price" type="number" min="0" step="0.01"></label>
             </div>
-            <button class="sf-btn sf-btn--dark" type="submit">Apply filters</button>
-            <Link :href="filters.new_arrivals ? `${action}?new_arrivals=1` : action" @click="open = false">Clear filters</Link>
+            <button class="sf-btn sf-btn--dark" type="submit">{{ $t('catalog.apply') }}</button>
+            <Link :href="filters.new_arrivals ? `${action}?new_arrivals=1` : action" @click="open = false">{{ $t('catalog.clear') }}</Link>
         </div>
-        <button class="filters__search-submit sf-btn sf-btn--dark" type="submit">Search</button>
+        <button class="filters__search-submit sf-btn sf-btn--dark" type="submit">{{ $t('catalog.search') }}</button>
     </form>
 </template>
 

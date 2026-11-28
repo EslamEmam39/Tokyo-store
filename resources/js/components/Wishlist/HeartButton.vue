@@ -16,7 +16,7 @@ function toggle() {
 </script>
 
 <template>
-    <button type="button" class="wishlist-heart" :class="{ 'is-saved': saved }" :aria-label="saved ? 'Remove from wishlist' : 'Save to wishlist'" :aria-pressed="saved" :disabled="busy" @click="toggle">
+    <button type="button" class="wishlist-heart" :class="{ 'is-saved': saved }" :aria-label="$t(saved ? 'wishlist.remove' : 'wishlist.save')" :aria-pressed="saved" :disabled="busy" @click="toggle">
         <Heart :size="18" :fill="saved ? 'currentColor' : 'none'" />
     </button>
 </template>

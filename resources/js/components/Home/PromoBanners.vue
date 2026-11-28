@@ -14,20 +14,20 @@ withDefaults(defineProps<{ shopHref?: string; leftImage?: string; rightImage?: s
         <div class="storefront-container promo__grid">
             <article class="card" :style="{ backgroundImage: `url(${leftImage})` }">
                 <div class="card__body">
-                    <p class="card__label card__label--red"><Zap :size="14" /> Limited drop</p>
-                    <h3>Exclusive styles. Limited quantities.</h3>
-                    <p class="card__text">Explore our collection of sneakers and discover your next pair.</p>
-                    <Link :href="shopHref" class="sf-btn sf-btn--red">Shop now
+                    <p class="card__label card__label--red"><Zap :size="14" /> {{ $t('home.limited') }}</p>
+                    <h3>{{ $t('home.exclusive') }}</h3>
+                    <p class="card__text">{{ $t('home.exclusiveText') }}</p>
+                    <Link :href="shopHref" class="sf-btn sf-btn--red">{{ $t('home.shopNow') }}
                         <ArrowRight :size="12" />
                     </Link>
                 </div>
             </article>
             <article class="card" :style="{ backgroundImage: `url(${rightImage})` }">
                 <div class="card__body">
-                    <p class="card__label card__label--yellow"><Sparkles :size="14" /> Join the club</p>
-                    <h3>Get rewards. Early access. Exclusive perks.</h3>
-                    <p class="card__text">Our membership experience is coming soon.</p>
-                    <button type="button" class="sf-btn sf-btn--light card__disabled" disabled>Coming soon
+                    <p class="card__label card__label--yellow"><Sparkles :size="14" /> {{ $t('home.club') }}</p>
+                    <h3>{{ $t('home.clubTitle') }}</h3>
+                    <p class="card__text">{{ $t('home.clubText') }}</p>
+                    <button type="button" class="sf-btn sf-btn--light card__disabled" disabled>{{ $t('home.soon') }}
                         <ArrowRight :size="12" />
                     </button>
                 </div>

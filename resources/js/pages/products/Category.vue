@@ -11,12 +11,12 @@ defineProps<{ category: string; products: StorefrontProduct[] }>();
     <Head :title="category" />
     <Layout>
         <section class="category storefront-container">
-            <Link href="/">Home</Link>
+            <Link href="/">{{ $t('catalog.home') }}</Link>
             <h1 class="sf-title">{{ category }}</h1>
             <div v-if="products.length" class="category__grid">
                 <ProductCard v-for="product in products" :key="product.id" :product="product" />
             </div>
-            <p v-else class="store-muted">No products in this category yet.</p>
+            <p v-else class="store-muted">{{ $t('catalog.categoryEmpty') }}</p>
         </section>
     </Layout>
 </template>

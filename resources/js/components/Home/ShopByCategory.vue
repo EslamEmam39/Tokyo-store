@@ -17,11 +17,10 @@ defineProps<{ categories: CategoryTile[] }>();
         <div class="storefront-container">
             <header class="cats__head">
                 <div>
-                    <p class="sf-eyebrow">Curated departments</p>
-                    <h2 class="sf-title">Shop by category</h2>
+                    <p class="sf-eyebrow">{{ $t('home.curated') }}</p>
+                    <h2 class="sf-title">{{ $t('home.category') }}</h2>
                 </div>
-                <p class="cats__intro">Find the exact fit, technology and aesthetic to match your lifestyle and
-                    performance.</p>
+                <p class="cats__intro">{{ $t('home.categoryText') }}</p>
             </header>
 
             <ul class="cats__grid">
@@ -31,7 +30,7 @@ defineProps<{ categories: CategoryTile[] }>();
                         <span class="tile__body">
                             <small v-if="category.note">{{ category.note }}</small>
                             <strong>{{ category.name }}</strong>
-                            <span class="sf-btn sf-btn--light tile__btn">Shop now
+                            <span class="sf-btn sf-btn--light tile__btn">{{ $t('home.shopNow') }}
                                 <ArrowRight :size="11" />
                             </span>
                         </span>
