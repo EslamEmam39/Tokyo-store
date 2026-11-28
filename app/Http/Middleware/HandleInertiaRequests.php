@@ -42,6 +42,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => app()->getLocale(),
+            'flash' => ['status' => fn () => $request->session()->get('status')],
             'cartItems' => fn (): array => app(CartService::class)->items($request),
             'wishlistIds' => fn (): array => app(WishlistService::class)->ids($request),
             'navigation' => fn (): array => [
