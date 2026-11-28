@@ -12,4 +12,9 @@ class UpdateCartItemRequest extends FormRequest
     {
         return ['quantity' => ['required', 'integer', 'min:1', 'max:100']];
     }
+
+    public function messages(): array
+    {
+        return ['quantity.required' => __('cart.quantity_invalid'), 'quantity.integer' => __('cart.quantity_invalid'), 'quantity.min' => __('cart.quantity_invalid'), 'quantity.max' => __('cart.quantity_invalid')];
+    }
 }

@@ -61,7 +61,7 @@ class CartController extends Controller
     {
         $product = $variant->product;
         if (! $product->is_active || ! $product->brand->is_active || ! $product->category->is_active || $quantity > $variant->stock || $quantity > 100) {
-            throw ValidationException::withMessages(['quantity' => 'The requested quantity is not available.']);
+            throw ValidationException::withMessages(['quantity' => __('cart.quantity_unavailable')]);
         }
     }
 }

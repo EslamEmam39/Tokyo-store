@@ -30,39 +30,39 @@ onUnmounted(() => window.removeEventListener('cart:open', open));
     <dialog ref="dialog" class="cart-drawer" aria-labelledby="cart-drawer-title" @click.self="close">
         <div class="cart-drawer__panel">
             <header class="cart-drawer__header">
-                <h2 id="cart-drawer-title"><ShoppingBag :size="19" /> Shopping bag ({{ count }})</h2>
-                <button type="button" aria-label="Close shopping bag" @click="close"><X :size="20" /></button>
+                <h2 id="cart-drawer-title"><ShoppingBag :size="19" /> {{ $t('cart.title', { count }) }}</h2>
+                <button type="button" :aria-label="$t('cart.close')" @click="close"><X :size="20" /></button>
             </header>
 
             <div v-if="!items.length" class="cart-drawer__empty">
                 <span><ShoppingBag :size="27" /></span>
-                <h3>Your bag is empty</h3>
-                <p>Looks like you haven't added any pairs yet. Explore our collection.</p>
-                <Link href="/products" class="sf-btn sf-btn--dark" @click="close">Start shopping</Link>
+                <h3>{{ $t('cart.empty') }}</h3>
+                <p>{{ $t('cart.emptyDescription') }}</p>
+                <Link href="/products" class="sf-btn sf-btn--dark" @click="close">{{ $t('cart.start') }}</Link>
             </div>
             <template v-else>
                 <div class="cart-drawer__content">
                     <p v-if="page.props.errors?.quantity" class="cart-drawer__error" role="alert">{{ page.props.errors.quantity }}</p>
                     <ul>
                         <li v-for="item in items" :key="item.id" class="cart-drawer__item">
-                            <Link :href="`/products/${item.slug}`" class="cart-drawer__image" @click="close"><img v-if="item.image_url" :src="item.image_url" :alt="item.name"><span v-else>No image</span></Link>
+                            <Link :href="`/products/${item.slug}`" class="cart-drawer__image" @click="close"><img v-if="item.image_url" :src="item.image_url" :alt="item.name"><span v-else>{{ $t('cart.noImage') }}</span></Link>
                             <div class="cart-drawer__details">
                                 <div class="cart-drawer__item-head"><span>{{ item.brand }}</span><strong>{{ money(item.price_piasters * item.quantity) }}</strong></div>
                                 <h3><Link :href="`/products/${item.slug}`" @click="close">{{ item.name }}</Link></h3>
                                 <p>US {{ item.size }} · {{ item.color }}</p>
-                                <p v-if="!item.available" class="cart-drawer__error">Unavailable or insufficient stock. Update or remove this item.</p>
+                                <p v-if="!item.available" class="cart-drawer__error">{{ $t('cart.unavailable') }}</p>
                                 <div class="cart-drawer__controls">
-                                    <div class="cart-drawer__quantity"><button type="button" :disabled="busy || item.quantity <= 1" :aria-label="`Decrease ${item.name} quantity`" @click="update(item, item.quantity - 1)">−</button><span>{{ item.quantity }}</span><button type="button" :disabled="busy || item.quantity >= item.stock || item.quantity >= 100" :aria-label="`Increase ${item.name} quantity`" @click="update(item, item.quantity + 1)">+</button></div>
-                                    <button type="button" :disabled="busy" :aria-label="`Remove ${item.name}`" @click="remove(item)"><Trash2 :size="16" /></button>
+                                    <div class="cart-drawer__quantity"><button type="button" :disabled="busy || item.quantity <= 1" :aria-label="$t('cart.decrease', { name: item.name })" @click="update(item, item.quantity - 1)">−</button><span>{{ item.quantity }}</span><button type="button" :disabled="busy || item.quantity >= item.stock || item.quantity >= 100" :aria-label="$t('cart.increase', { name: item.name })" @click="update(item, item.quantity + 1)">+</button></div>
+                                    <button type="button" :disabled="busy" :aria-label="$t('cart.remove', { name: item.name })" @click="remove(item)"><Trash2 :size="16" /></button>
                                 </div>
                             </div>
                         </li>
                     </ul>
                 </div>
                 <footer class="cart-drawer__footer">
-                    <div><span>Subtotal</span><strong>{{ money(subtotal) }}</strong></div>
-                    <p>Prices and availability may change. Checkout is coming soon.</p>
-                    <Link href="/products" class="sf-btn sf-btn--dark" @click="close">Continue shopping</Link>
+                    <div><span>{{ $t('cart.subtotal') }}</span><strong>{{ money(subtotal) }}</strong></div>
+                    <p>{{ $t('cart.note') }}</p>
+                    <Link href="/products" class="sf-btn sf-btn--dark" @click="close">{{ $t('cart.continue') }}</Link>
                 </footer>
             </template>
         </div>
@@ -71,6 +71,7 @@ onUnmounted(() => window.removeEventListener('cart:open', open));
 
 <style scoped>
 .cart-drawer { position: fixed; inset: 0 0 0 auto; width: min(445px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: #111; }
+:global(html[dir='rtl']) .cart-drawer { inset: 0 auto 0 0; }
 .cart-drawer::backdrop { background: rgb(0 0 0 / 62%); backdrop-filter: blur(3px); }
 .cart-drawer__panel { display: flex; flex-direction: column; height: 100%; }
 .cart-drawer__header { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; padding: 22px 24px; border-bottom: 1px solid #eee; }

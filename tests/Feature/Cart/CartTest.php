@@ -17,6 +17,13 @@ class CartTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_cart_validation_messages_follow_storefront_language(): void
+    {
+        $variant = $this->variant();
+        $this->withSession(['storefront_locale' => 'ar'])->post('/cart/items', ['variant_id' => $variant, 'quantity' => 4])->assertSessionHasErrors(['quantity' => 'الكمية المطلوبة غير متاحة.']);
+        $this->withSession(['storefront_locale' => 'ar'])->post('/cart/items', ['variant_id' => 999999, 'quantity' => 0])->assertSessionHasErrors(['quantity' => 'أدخل كمية بين 1 و100.', 'variant_id' => 'اختر لونًا ومقاسًا متاحين.']);
+    }
+
     private function variant(): int
     {
         $category = Category::create(['name' => ['en' => 'Shoes'], 'slug' => 'shoes', 'is_active' => true]);
