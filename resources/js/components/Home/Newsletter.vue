@@ -13,19 +13,19 @@ function submit() {
     <section class="news">
         <div class="storefront-container news__inner">
             <span class="news__icon"><Mail :size="20" /></span>
-            <h2 class="sf-title news__title">Stay in the loop</h2>
-            <p>Sign up for updates about new arrivals and offers.</p>
+            <h2 class="sf-title news__title">{{ $t('home.newsletter') }}</h2>
+            <p>{{ $t('home.newsletterText') }}</p>
 
             <form class="news__form" @submit.prevent="submit">
-                <label class="sr-only" for="newsletter-email">Email address</label>
+                <label class="sr-only" for="newsletter-email">{{ $t('home.email') }}</label>
                 <input id="newsletter-email" v-model="form.email" type="email" required
-                    placeholder="Enter your email address" autocomplete="email" />
-                <button type="submit" class="sf-btn sf-btn--dark" :disabled="form.processing">Subscribe</button>
+                    :placeholder="$t('home.emailPlaceholder')" autocomplete="email" />
+                <button type="submit" class="sf-btn sf-btn--dark" :disabled="form.processing">{{ $t('home.subscribe') }}</button>
             </form>
             <p v-if="form.errors.email" class="news__error" role="alert">{{ form.errors.email }}</p>
-            <p v-else-if="form.recentlySuccessful" class="news__ok" role="status">Thanks! Your email has been registered.</p>
+            <p v-else-if="form.recentlySuccessful" class="news__ok" role="status">{{ $t('home.subscribed') }}</p>
 
-            <small>By subscribing, you agree to receive updates from us.</small>
+            <small>{{ $t('home.newsletterNote') }}</small>
         </div>
     </section>
 </template>

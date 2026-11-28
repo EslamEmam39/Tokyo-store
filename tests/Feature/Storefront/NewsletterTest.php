@@ -9,6 +9,12 @@ class NewsletterTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_invalid_email_is_reported_in_the_selected_language(): void
+    {
+        $this->withSession(['storefront_locale' => 'ar'])->post('/newsletter', ['email' => 'invalid'])->assertSessionHasErrors(['email' => 'أدخل بريدًا إلكترونيًا صحيحًا لا يزيد عن 255 حرفًا.']);
+        $this->withSession(['storefront_locale' => 'en'])->post('/newsletter', ['email' => 'invalid'])->assertSessionHasErrors(['email' => 'Enter a valid email address of at most 255 characters.']);
+    }
+
     public function test_a_visitor_can_subscribe_once_per_email(): void
     {
         $this->from('/')->post('/newsletter', ['email' => 'Test@Example.com'])->assertRedirect('/');

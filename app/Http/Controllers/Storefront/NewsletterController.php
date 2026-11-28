@@ -12,7 +12,7 @@ class NewsletterController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
+        $validated = $request->validate(['email' => ['required', 'string', 'email', 'max:255']], ['email.required' => __('newsletter.email_invalid'), 'email.string' => __('newsletter.email_invalid'), 'email.email' => __('newsletter.email_invalid'), 'email.max' => __('newsletter.email_invalid')]);
         $email = Str::lower(trim($validated['email']));
 
         DB::table('newsletter_subscribers')->upsert([[
