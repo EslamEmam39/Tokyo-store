@@ -59,8 +59,8 @@ function search() {
             <div class="site-header__actions" :aria-label="t('header.tools')">
                 <button type="button" class="site-header__language" :aria-label="t('language.switch')" :disabled="changingLanguage" @click="changeLanguage">{{ t('language.option') }}</button>
                 <button type="button" :aria-label="t('header.search')" :aria-expanded="searchOpen" aria-controls="header-search" @click="searchOpen = !searchOpen"><Search :size="20" /></button>
-                <details v-if="page.props.auth?.user" class="site-header__dropdown"><summary :aria-label="t('header.account')"><img src="/images/storefront/account.svg" alt=""></summary><ul><li><button type="button" @click="router.post('/logout')">{{ t('account.logout') }}</button></li></ul></details>
-                <Link v-else href="/login" :aria-label="t('account.signInLink')"><img src="/images/storefront/account.svg" alt=""></Link>
+                <Link v-if="page.props.auth?.user" href="/account" :aria-label="t('profile.title')"><img src="/images/storefront/account.svg" alt=""></Link>
+                <Link v-else href="/account/access" :aria-label="t('account.signInLink')"><img src="/images/storefront/account.svg" alt=""></Link>
                 <Link href="/wishlist" class="site-header__wishlist" :aria-label="t('header.wishlist', { count: wishlistCount })"><img src="/images/storefront/wishlist.svg" alt=""><span v-if="wishlistCount" class="site-header__count">{{ wishlistCount }}</span></Link>
                 <button type="button" class="site-header__bag" :aria-label="t('header.cart', { count: cartCount })" @click="openCart"><img src="/images/storefront/bag.svg" alt=""><span v-if="cartCount" class="site-header__count">{{ cartCount }}</span></button>
                 <button type="button" class="site-header__menu-toggle" :aria-label="t(menuOpen ? 'header.closeMenu' : 'header.openMenu')" :aria-expanded="menuOpen" aria-controls="header-navigation" @click="menuOpen = !menuOpen"><X v-if="menuOpen" :size="22" /><Menu v-else :size="22" /></button>

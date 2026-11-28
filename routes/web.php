@@ -15,11 +15,19 @@ use App\Http\Controllers\Auth\OtpResendController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\PasswordResetVerificationController;
 use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Account\PasswordController;
+use App\Http\Controllers\Account\DeleteAccountController;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 Route::get('/', HomeController::class)->name('home');
 Route::middleware('guest')->group(function () {
+    Route::get('/account/access', function (Request $request) {
+        $request->session()->put('url.intended', route('account.show'));
+
+        return Inertia::render('account/AccessRequired');
+    })->name('account.access');
     Route::get('/login', fn () => Inertia::render('auth/SignIn'))->name('login');
     Route::get('/register', fn () => Inertia::render('auth/SignUp'))->name('customer.register');
     Route::get('/forgot-password', fn () => Inertia::render('auth/ForgotPassword'))->name('customer.password.request');
@@ -36,6 +44,11 @@ Route::post('/forgot-password/verify', [PasswordResetVerificationController::cla
 Route::get('/reset-password', [NewPasswordController::class, 'show'])->middleware(['guest', 'throttle:30,1'])->name('customer.password.reset');
 Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware(['guest', 'throttle:5,1'])->name('customer.password.update');
 Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth')->name('customer.logout');
+Route::get('/account', [ProfileController::class, 'show'])->middleware('auth')->name('account.show');
+Route::get('/account/settings', [ProfileController::class, 'show'])->middleware('auth')->name('account.settings');
+Route::post('/account/profile', [ProfileController::class, 'update'])->middleware('auth')->name('account.profile.update');
+Route::post('/account/password', [PasswordController::class, 'update'])->middleware(['auth', 'throttle:5,1'])->name('account.password.update');
+Route::delete('/account', [DeleteAccountController::class, 'destroy'])->middleware(['auth', 'throttle:5,1'])->name('account.destroy');
 // Locale
 Route::post('/locale', LocaleController::class)->name('locale.update');
 // Newsletter
