@@ -6,6 +6,7 @@ use App\Http\Controllers\Storefront\LocaleController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\NewsletterController;
 use App\Http\Controllers\Cart\CartController;
+use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Wishlist\WishlistController;
 use App\Http\Controllers\Review\ReviewController;
 use App\Http\Controllers\Auth\SessionController;
@@ -65,6 +66,10 @@ Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->
 Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->middleware('throttle:30,1')->name('reviews.helpful');
 // Cart Routes
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::post('/checkout/contact', [CheckoutController::class, 'storeContact'])->name('checkout.contact.store');
+Route::post('/checkout/shipping-address', [CheckoutController::class, 'storeAddress'])->name('checkout.address.store');
+Route::post('/checkout/delivery', [CheckoutController::class, 'storeDelivery'])->name('checkout.delivery.store');
 Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
 Route::patch('/cart/items/{item}', [CartController::class, 'update'])->name('cart.items.update');
 Route::delete('/cart/items/{item}', [CartController::class, 'destroy'])->name('cart.items.destroy');

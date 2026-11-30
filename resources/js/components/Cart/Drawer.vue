@@ -62,7 +62,8 @@ onUnmounted(() => window.removeEventListener('cart:open', open));
                 <footer class="cart-drawer__footer">
                     <div><span>{{ $t('cart.subtotal') }}</span><strong>{{ money(subtotal) }}</strong></div>
                     <p>{{ $t('cart.note') }}</p>
-                    <Link href="/products" class="sf-btn sf-btn--dark" @click="close">{{ $t('cart.continue') }}</Link>
+                    <Link href="/checkout" class="sf-btn sf-btn--dark" @click="close">{{ $t('checkout.title') }} →</Link>
+                    <Link href="/products" class="cart-drawer__continue" @click="close">{{ $t('cart.continue') }}</Link>
                 </footer>
             </template>
         </div>

@@ -39,6 +39,7 @@ function remove(item: Item) {
                 </ul>
                 <div class="bag__total"><strong>{{ $t('cart.subtotal') }}</strong><strong>{{ price(total) }}</strong></div>
                 <p class="bag__note">{{ $t('bagPage.note') }}</p>
+                <Link href="/checkout">{{ $t('checkout.title') }}</Link>
                 <Link href="/products">{{ $t('cart.continue') }}</Link>
             </template>
         </section>
