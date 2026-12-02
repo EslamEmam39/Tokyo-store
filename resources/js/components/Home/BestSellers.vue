@@ -33,7 +33,7 @@ const hasDiscounts = computed(() => props.products.some((product) => product.ori
 <style scoped>
 .best {
     padding-block: 80px;
-    background: #f9f9f9;
+    background: var(--color-review-surface);
 }
 
 .best__head {
@@ -47,7 +47,7 @@ const hasDiscounts = computed(() => props.products.some((product) => product.ori
     margin-inline-start: 8px;
     padding: 2px 6px;
     background: var(--sf-red);
-    color: #fff;
+    color: var(--color-button-text);
     font-size: 9px;
     font-weight: 700;
     white-space: nowrap;

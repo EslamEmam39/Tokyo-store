@@ -49,9 +49,9 @@ withDefaults(defineProps<{ shopHref?: string; leftImage?: string; rightImage?: s
 }
 
 .card {
-    background: #222 center / cover;
-    color: #fff;
-    border: 1px solid #303030;
+    background: var(--color-promo-bg) center / cover;
+    color: var(--color-button-text);
+    border: 1px solid var(--color-promo-border);
     border-radius: 4px;
     overflow: hidden;
 }
@@ -64,7 +64,7 @@ withDefaults(defineProps<{ shopHref?: string; leftImage?: string; rightImage?: s
     gap: 16px;
     min-height: 416px;
     padding: 40px;
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.5));
+    background: linear-gradient(0deg, var(--color-promo-overlay-start), var(--color-promo-overlay-end));
 }
 
 .card__label {
@@ -102,7 +102,7 @@ h3 {
     margin: 0 0 8px;
     font-size: 14px;
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--color-image-caption);
 }
 
 .card__disabled {

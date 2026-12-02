@@ -54,7 +54,7 @@ function submit() {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--color-card);
 }
 
 p {
@@ -94,12 +94,12 @@ input:focus-visible {
 }
 
 .news__ok {
-    color: #1a7f37;
+    color: var(--color-newsletter-success);
 }
 
 small {
     font-size: 10px;
-    color: #b0b0b0;
+    color: var(--color-newsletter-hint);
 }
 
 .sr-only {

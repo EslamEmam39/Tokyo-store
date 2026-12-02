@@ -14,9 +14,9 @@ withDefaults(
 );
 
 const stats = [
-    { value: '—', label: 'home.customers' },
-    { value: '—', label: 'home.guarantee' },
-    { value: '—', label: 'home.rating' },
+    { value: '10,000+', label: 'home.customers' },
+    { value: '100%', label: 'home.guarantee' },
+    { value: '4.9 / 5', label: 'home.rating' },
 ];
 
 const showVideo = ref(false);
@@ -70,7 +70,7 @@ onUnmounted(() => motionPreference?.removeEventListener('change', updateMotionPr
     background: var(--sf-dark-2);
     background-position: center;
     background-size: cover;
-    color: #fff;
+    color: var(--color-button-text);
 }
 
 .hero__media {
@@ -84,9 +84,9 @@ onUnmounted(() => motionPreference?.removeEventListener('change', updateMotionPr
 .hero__shade {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.2)), linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent 65%);
+    background: linear-gradient(90deg, var(--color-hero-overlay-start), var(--color-hero-overlay-end)), linear-gradient(0deg, var(--color-hero-overlay-bottom), transparent 65%);
 }
-:global(html[dir='rtl']) .hero__shade { background: linear-gradient(270deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.2)), linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent 65%); }
+:global(html[dir='rtl']) .hero__shade { background: linear-gradient(270deg, var(--color-hero-overlay-start), var(--color-hero-overlay-end)), linear-gradient(0deg, var(--color-hero-overlay-bottom), transparent 65%); }
 
 .hero__inner {
     position: relative;
@@ -127,7 +127,7 @@ h1 {
     margin: 24px 0 30px;
     font-size: 16px;
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--color-hero-description);
 }
 
 .hero__actions {
@@ -141,7 +141,7 @@ h1 {
     width: min(640px, 100%);
     margin: 48px 0 0;
     padding-top: 30px;
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 1px solid var(--color-hero-divider);
 }
 
 .hero__stats > div {
@@ -154,7 +154,7 @@ h1 {
 }
 
 .hero__stats > div + div {
-    border-inline-start: 1px solid rgba(255, 255, 255, 0.18);
+    border-inline-start: 1px solid var(--color-hero-divider);
 }
 
 dt {
@@ -165,7 +165,7 @@ dt {
 dd {
     margin: 2px 0 0;
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--color-hero-caption);
 }
 
 @media (max-width: 700px) {

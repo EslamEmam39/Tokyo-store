@@ -44,7 +44,7 @@ defineProps<{ categories: CategoryTile[] }>();
 <style scoped>
 .cats {
     padding-block: 64px;
-    background: #fff;
+    background: var(--color-card);
 }
 
 .cats__head {
@@ -79,8 +79,8 @@ defineProps<{ categories: CategoryTile[] }>();
     aspect-ratio: 1 / 0.95;
     overflow: hidden;
     border-radius: 4px;
-    background: #2a2a2a;
-    color: #fff;
+    background: var(--color-category-media-bg);
+    color: var(--color-button-text);
     text-decoration: none;
 }
 
@@ -98,7 +98,7 @@ defineProps<{ categories: CategoryTile[] }>();
     gap: 6px;
     width: 100%;
     padding: 24px;
-    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.85));
+    background: linear-gradient(180deg, transparent, var(--color-category-overlay));
 }
 
 small {
@@ -106,7 +106,7 @@ small {
     font-size: 8px;
     letter-spacing: 0.8px;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--color-image-caption);
 }
 
 strong {
@@ -125,11 +125,11 @@ strong {
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .tile:hover .tile__image { transform: scale(1.08); }
-    .tile:hover .tile__btn { background: var(--sf-red); color: #fff; }
+    .tile:hover .tile__btn { background: var(--sf-red); color: var(--color-button-text); }
 }
 
 .tile:focus-visible { outline: 3px solid var(--sf-yellow); outline-offset: 3px; }
-.tile:focus-visible .tile__btn { background: var(--sf-red); color: #fff; }
+.tile:focus-visible .tile__btn { background: var(--sf-red); color: var(--color-button-text); }
 @media (prefers-reduced-motion: reduce) { .tile__image, .tile__btn { transition: none; } }
 
 @media (max-width: 700px) {

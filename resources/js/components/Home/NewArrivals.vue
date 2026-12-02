@@ -38,7 +38,7 @@ const visibleArrivals = computed(() => activeTab.value === 'all' ? props.product
 <style scoped>
 .arrivals {
     padding-block: 80px;
-    background: #f9f9f9;
+    background: var(--color-review-surface);
     border-top: 1px solid var(--sf-line);
 }
 
@@ -57,7 +57,7 @@ const visibleArrivals = computed(() => activeTab.value === 'all' ? props.product
 }
 
 .arrivals__eyebrow { display: flex; align-items: center; gap: 8px; }
-.arrivals__eyebrow svg { color: #f5ae00; }
+.arrivals__eyebrow svg { color: var(--color-home-star); }
 
 .arrivals__tabs {
     display: flex;
@@ -65,7 +65,7 @@ const visibleArrivals = computed(() => activeTab.value === 'all' ? props.product
     padding: 4px;
     border: 1px solid var(--sf-line);
     border-radius: 5px;
-    background: white;
+    background: var(--color-card);
     overflow-x: auto;
 }
 
@@ -85,7 +85,7 @@ const visibleArrivals = computed(() => activeTab.value === 'all' ? props.product
 
 .arrivals__tabs button.is-active {
     background: var(--sf-ink);
-    color: #fff;
+    color: var(--color-button-text);
 }
 
 .arrivals__tabs button:focus-visible {

@@ -88,8 +88,8 @@ async function openImage(item: ProofItem) {
 }
 .proof {
     padding-block: 80px;
-    background: radial-gradient(circle at 50% 0, #1a1313, var(--sf-dark-2) 60%);
-    color: #fff;
+    background: radial-gradient(circle at 50% 0, var(--color-proof-gradient), var(--sf-dark-2) 60%);
+    color: var(--color-button-text);
 }
 
 .proof__head {
@@ -107,9 +107,9 @@ async function openImage(item: ProofItem) {
     gap: 6px;
     margin: 0;
     padding: 4px 10px;
-    border: 1px solid #2c2c2c;
+    border: 1px solid var(--color-proof-card-border);
     border-radius: 999px;
-    background: #151515;
+    background: var(--color-proof-card-bg);
     font-family: var(--sf-font-mono);
     font-size: 8px;
     font-weight: 700;
@@ -132,7 +132,7 @@ h2 {
     margin: 0;
     font-size: 16px;
     line-height: 1.6;
-    color: #8f8f8f;
+    color: var(--color-proof-muted);
 }
 
 .proof__grid {
@@ -152,7 +152,7 @@ h2 {
     transform: rotate(var(--tilt, 0deg));
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 30px var(--color-proof-shadow);
     transition: transform 0.25s ease;
 }
 
@@ -188,14 +188,14 @@ h2 {
 }
 
 .is-light {
-    background: #fff;
-    color: #444;
+    background: var(--color-card);
+    color: var(--color-proof-button-text);
 }
 
 .is-dark {
-    background: #161616;
-    border: 1px solid #262626;
-    color: #9a9a9a;
+    background: var(--color-proof-panel-bg);
+    border: 1px solid var(--color-proof-border);
+    color: var(--color-proof-panel-text);
 }
 
 .proof__image {
@@ -233,7 +233,7 @@ h2 {
     align-items: center;
     gap: 4px;
     font-weight: 700;
-    color: #0f9d6b;
+    color: var(--color-proof-verified);
 }
 
 .proof__grid small {
@@ -250,11 +250,11 @@ h2 {
     padding: 40px 12px 12px;
     border: 0;
     border-radius: 12px;
-    background: #171717;
+    background: var(--color-proof-image-bg);
 }
 
 .proof__dialog::backdrop {
-    background: rgb(0 0 0 / 80%);
+    background: var(--color-proof-overlay);
 }
 
 .proof__dialog img {
@@ -272,7 +272,7 @@ h2 {
     padding: 2px;
     border: 0;
     background: transparent;
-    color: #fff;
+    color: var(--color-button-text);
     cursor: pointer;
 }
 
@@ -284,10 +284,10 @@ h2 {
     max-width: none;
     margin: 36px auto 0;
     padding-top: 16px;
-    border-top: 1px solid #262626;
+    border-top: 1px solid var(--color-proof-border);
     font-family: var(--sf-font-mono);
     font-size: 8px;
-    color: #8f8f8f;
+    color: var(--color-proof-muted);
 }
 
 .proof__foot p {
@@ -295,7 +295,7 @@ h2 {
 }
 
 .proof__foot b {
-    color: #fff;
+    color: var(--color-button-text);
 }
 
 .proof__stars {
