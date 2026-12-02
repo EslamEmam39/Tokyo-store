@@ -2,23 +2,28 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import Layout from '@/layouts/Storefront/Layout.vue';
-import { Check } from 'lucide-vue-next';
+import { Check, LockKeyhole } from 'lucide-vue-next';
 
 type City = { id: number; name: string };
 type Governorate = { id: number; name: string; cities: City[] };
 type Item = { id: number; name: string; color: string; size: string; quantity: number; price_piasters: number; image_url: string | null; available: boolean };
 type Address = { recipient_name: string; street_address: string; city_id: number; district?: string | null; building?: string | null; apartment?: string | null; delivery_notes?: string | null };
-const props = defineProps<{ items: Item[]; governorates: Governorate[]; selectedCityId: number | null; subtotalPiasters: number; shippingPiasters: number | null; step: 'contact' | 'shipping' | 'delivery' | 'payment'; contact: { email: string; phone: string }; shippingAddress: Address | null; deliveryOption: { code: string; price_piasters: number; min_days: number | null; max_days: number | null } | null }>();
+const props = defineProps<{ items: Item[]; governorates: Governorate[]; selectedCityId: number | null; subtotalPiasters: number; shippingPiasters: number | null; step: 'contact' | 'shipping' | 'delivery' | 'payment' | 'review'; contact: { email: string; phone: string }; shippingAddress: Address | null; deliveryOption: { code: string; price_piasters: number; min_days: number | null; max_days: number | null } | null; confirmationToken: string | null }>();
 const contactForm = useForm({ email: props.contact.email, phone: props.contact.phone });
 const deliveryForm = useForm({ method: 'standard' });
+const paymentForm = useForm({ method: 'cash_on_delivery' });
+const confirmationForm = useForm({ confirmation_token: props.confirmationToken ?? '' });
 const page = usePage<{ errors: Record<string, string> }>();
 const initialCity = props.selectedCityId ?? props.shippingAddress?.city_id ?? null;
 const governorateId = ref<number | ''>(props.governorates.find((g) => g.cities.some((c) => c.id === initialCity))?.id ?? '');
 const cityId = ref<number | ''>(initialCity ?? '');
 const addressForm = useForm({ recipient_name: props.shippingAddress?.recipient_name ?? '', street_address: props.shippingAddress?.street_address ?? '', governorate_id: governorateId.value, city_id: cityId.value, district: props.shippingAddress?.district ?? '', building: props.shippingAddress?.building ?? '', apartment: props.shippingAddress?.apartment ?? '', delivery_notes: props.shippingAddress?.delivery_notes ?? '' });
 const cities = computed(() => props.governorates.find((g) => g.id === governorateId.value)?.cities ?? []);
+const selectedGovernorate = computed(() => props.governorates.find((g) => g.cities.some((city) => city.id === props.shippingAddress?.city_id)));
+const selectedCity = computed(() => selectedGovernorate.value?.cities.find((city) => city.id === props.shippingAddress?.city_id));
 const price = (value: number) => new Intl.NumberFormat('en-EG', { style: 'currency', currency: 'EGP' }).format(value / 100);
 watch(() => props.selectedCityId, (value) => { cityId.value = value ?? ''; });
+watch(() => props.confirmationToken, (value) => { confirmationForm.confirmation_token = value ?? ''; });
 function selectGovernorate() {
     cityId.value = '';
     addressForm.governorate_id = governorateId.value;
@@ -38,8 +43,8 @@ function selectCity() {
             <header class="checkout__header"><small>{{ $t('checkout.eyebrow') }}</small><h1>{{ $t('checkout.title') }}</h1></header>
             <p v-if="!items.length">{{ $t('checkout.empty') }} <Link href="/products">{{ $t('checkout.shop') }}</Link></p>
             <ol v-if="items.length" class="checkout__steps" :aria-label="$t('checkout.title')">
-                <li v-for="(key, index) in ['contact', 'shipping', 'delivery', 'payment', 'review']" :key="key" :class="{ active: step === key }" :aria-current="step === key ? 'step' : undefined">
-                    <Link v-if="(key === 'contact' && step !== 'contact') || (key === 'shipping' && ['delivery', 'payment'].includes(step)) || (key === 'delivery' && step === 'payment')" :href="key === 'contact' ? '/checkout' : `/checkout?step=${key}`" class="checkout__step-link"><span class="checkout__completed"><Check :size="15" aria-hidden="true" /></span>{{ $t(`checkoutSteps.${key}`) }}</Link>
+                <li v-for="(key, index) in ['contact', 'shipping', 'delivery', 'payment', 'review']" :key="key" :class="{ active: step === key, completed: index < ['contact', 'shipping', 'delivery', 'payment', 'review'].indexOf(step) }" :aria-current="step === key ? 'step' : undefined">
+                    <Link v-if="(key === 'contact' && step !== 'contact') || (key === 'shipping' && ['delivery', 'payment', 'review'].includes(step)) || (key === 'delivery' && ['payment', 'review'].includes(step)) || (key === 'payment' && step === 'review')" :href="key === 'contact' ? '/checkout' : `/checkout?step=${key}`" class="checkout__step-link"><span class="checkout__completed"><Check :size="15" aria-hidden="true" /></span>{{ $t(`checkoutSteps.${key}`) }}</Link>
                     <template v-else><span>{{ index + 1 }}</span>{{ $t(`checkoutSteps.${key}`) }}</template>
                 </li>
             </ol>
@@ -83,7 +88,21 @@ function selectCity() {
                         <Link href="/checkout?step=shipping">{{ $t('shippingAddress.back') }}</Link>
                         <button class="checkout__submit" type="submit" :disabled="deliveryForm.processing || !deliveryOption">{{ $t('deliveryMethod.continue') }} →</button>
                     </form>
-                    <template v-else><h2>{{ $t('checkoutSteps.payment') }}</h2><p>{{ $t('deliveryMethod.pending') }}</p><Link href="/checkout?step=delivery">{{ $t('deliveryMethod.back') }}</Link></template>
+                    <form v-else-if="step === 'payment'" @submit.prevent="paymentForm.post('/checkout/payment', { preserveScroll: true })">
+                        <h2>{{ $t('checkoutPayment.title') }}</h2>
+                        <label class="delivery-option"><input v-model="paymentForm.method" type="radio" name="payment_method" value="cash_on_delivery"><span class="delivery-option__content"><strong>{{ $t('checkoutPayment.cash') }}</strong><small>{{ $t('checkoutPayment.cashDescription') }}</small></span></label>
+                        <p v-if="paymentForm.errors.method" class="checkout__error" role="alert">{{ paymentForm.errors.method }}</p>
+                        <Link href="/checkout?step=delivery">{{ $t('deliveryMethod.back') }}</Link>
+                        <button class="checkout__submit" type="submit" :disabled="paymentForm.processing">{{ $t('checkoutPayment.continue') }} →</button>
+                    </form>
+                    <template v-else>
+                        <div class="checkout__review-heading"><h2>{{ $t('checkoutReview.title') }}</h2><Link href="/checkout?step=payment">← {{ $t('checkoutPayment.back') }}</Link></div>
+                        <div v-if="shippingAddress" class="checkout__review"><div class="checkout__review-title"><strong>{{ $t('checkoutPayment.address') }}</strong><Link href="/checkout?step=shipping">{{ $t('checkoutReview.edit') }}</Link></div><p>{{ shippingAddress.recipient_name }}</p><p>{{ shippingAddress.street_address }}</p><p>{{ [shippingAddress.district, shippingAddress.building, shippingAddress.apartment].filter(Boolean).join(' · ') }}</p><p>{{ [selectedCity?.name, selectedGovernorate?.name].filter(Boolean).join(' · ') }}</p><p>{{ contact.phone }}</p><p v-if="shippingAddress.delivery_notes">{{ shippingAddress.delivery_notes }}</p></div>
+                        <div class="checkout__review"><div class="checkout__review-title"><strong>{{ $t('checkoutPayment.delivery') }} &amp; {{ $t('checkoutPayment.payment') }}</strong><Link href="/checkout?step=payment">{{ $t('checkoutReview.edit') }}</Link></div><p>{{ $t('checkoutReview.method') }}: {{ $t('deliveryMethod.standard') }}</p><p>{{ $t('checkoutReview.payment') }}: {{ $t('checkoutPayment.cash') }}</p><p>{{ $t('checkoutReview.email') }}: {{ contact.email }} <Link href="/checkout">{{ $t('checkoutReview.edit') }}</Link></p></div>
+                        <p v-if="page.props.errors.cart || page.props.errors.checkout || confirmationForm.errors.confirmation_token" class="checkout__error" role="alert">{{ $t('orderConfirmation.changed') }}</p>
+                        <form @submit.prevent="confirmationForm.post('/checkout/confirm', { preserveScroll: true })"><button type="submit" class="checkout__submit checkout__confirm" :disabled="confirmationForm.processing || !confirmationToken || items.some((item) => !item.available)"><LockKeyhole :size="15" aria-hidden="true" /> {{ confirmationForm.processing ? $t('orderConfirmation.submitting') : $t('orderConfirmation.confirm') }}<template v-if="shippingPiasters !== null"> · {{ price(subtotalPiasters + shippingPiasters) }}</template></button></form>
+                        <p class="checkout__review-note">{{ $t('checkoutReview.note') }}</p>
+                    </template>
                 </section>
                 <aside class="checkout__card">
                     <h2>{{ $t('checkout.summary') }} ({{ items.length }})</h2>
@@ -104,7 +123,9 @@ function selectCity() {
 .checkout__header small { color: #777; text-transform: uppercase; letter-spacing: .1em; }
 .checkout h1 { margin: 4px 0 0; font-size: 28px; text-transform: uppercase; }
 .checkout__steps { display: flex; justify-content: center; padding: 0; margin: 0 auto 32px; list-style: none; }
-.checkout__steps li { flex: 1; max-width: 140px; color: #888; font-size: 10px; text-align: center; text-transform: uppercase; }
+.checkout__steps li { position: relative; flex: 1; max-width: 140px; color: #888; font-size: 10px; text-align: center; text-transform: uppercase; }
+.checkout__steps li:not(:first-child)::before { position: absolute; top: 13px; inset-inline-end: calc(50% + 20px); width: calc(100% - 40px); height: 1px; background: #dedede; content: ''; }
+.checkout__steps li.completed:not(:first-child)::before, .checkout__steps li.active:not(:first-child)::before { background: #111; }
 .checkout__steps li span { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto 6px; border-radius: 50%; background: #eee; }
 .checkout__steps li.active { color: #111; font-weight: 700; }
 .checkout__steps li.active span { border: 1px solid #111; background: white; }
@@ -124,6 +145,16 @@ function selectCity() {
 .checkout__card .delivery-option input { width: auto; margin-top: 3px; accent-color: #111; }
 .delivery-option__content { display: flex; flex: 1; flex-direction: column; gap: 6px; }
 .delivery-option__content small { color: #666; font-weight: 400; }
+.checkout__review-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+.checkout__review-heading h2 { padding: 0; margin: 0; border: 0; }
+.checkout__review-heading a { color: #777; font-size: 12px; }
+.checkout__review { margin-bottom: 12px; padding: 16px; border: 1px solid #e5e5e5; border-radius: 3px; background: #f9f9f9; font-size: 12px; }
+.checkout__review-title { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.checkout__review-title strong { text-transform: uppercase; }
+.checkout__review a { text-decoration: underline; }
+.checkout__review p { margin: 4px 0 0; }
+.checkout__confirm { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.checkout__card .checkout__review-note { margin: 12px 0 0; color: #999; text-align: center; font-size: 11px; }
 .checkout__item { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; font-size: 12px; }
 .checkout__item img { width: 52px; height: 52px; object-fit: cover; }
 .checkout__item div { flex: 1; }
