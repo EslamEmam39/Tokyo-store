@@ -7,6 +7,7 @@ use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\NewsletterController;
 use App\Http\Controllers\Cart\CartController;
 use App\Http\Controllers\Checkout\CheckoutController;
+use App\Http\Controllers\Checkout\OrderConfirmationController;
 use App\Http\Controllers\Wishlist\WishlistController;
 use App\Http\Controllers\Review\ReviewController;
 use App\Http\Controllers\Auth\SessionController;
@@ -70,6 +71,9 @@ Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.sho
 Route::post('/checkout/contact', [CheckoutController::class, 'storeContact'])->name('checkout.contact.store');
 Route::post('/checkout/shipping-address', [CheckoutController::class, 'storeAddress'])->name('checkout.address.store');
 Route::post('/checkout/delivery', [CheckoutController::class, 'storeDelivery'])->name('checkout.delivery.store');
+Route::post('/checkout/payment', [CheckoutController::class, 'storePayment'])->name('checkout.payment.store');
+Route::post('/checkout/confirm', [OrderConfirmationController::class, 'store'])->middleware('throttle:20,1')->name('checkout.confirm');
+Route::get('/checkout/success/{order}', [OrderConfirmationController::class, 'show'])->name('checkout.success');
 Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
 Route::patch('/cart/items/{item}', [CartController::class, 'update'])->name('cart.items.update');
 Route::delete('/cart/items/{item}', [CartController::class, 'destroy'])->name('cart.items.destroy');
