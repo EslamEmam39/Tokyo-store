@@ -337,8 +337,8 @@ const distributionRows = computed(() => {
 <style scoped>
 .review-form { display: grid; gap: 14px; max-width: 620px; margin: 24px 0; }
 .review-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
-.review-form input, .review-form select, .review-form textarea { width: 100%; padding: 10px; border: 1px solid #ddd; background: #fff; }
-.review-form label span { color: #b00020; }
+.review-form input, .review-form select, .review-form textarea { width: 100%; padding: 10px; border: 1px solid var(--color-control-border); background: var(--color-card); }
+.review-form label span { color: var(--color-error); }
 .review-form button { justify-self: start; }
 .pd {
     padding-block: 36px 72px;
@@ -433,7 +433,7 @@ const distributionRows = computed(() => {
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    color: #fff;
+    color: var(--color-button-text);
 }
 
 .pd__tools {
@@ -452,8 +452,8 @@ const distributionRows = computed(() => {
     height: 32px;
     border: 0;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    background: var(--color-card);
+    box-shadow: 0 1px 4px var(--color-product-image-shadow);
     cursor: pointer;
 }
 
@@ -509,7 +509,7 @@ h1 {
 
 .pd__price del {
     font-size: 12px;
-    color: #a3a3a3;
+    color: var(--color-product-meta);
 }
 
 .pd__price small {
@@ -553,7 +553,7 @@ legend,
 }
 
 legend b {
-    color: #3b3b3b;
+    color: var(--color-product-description);
 }
 
 .pd__link {
@@ -615,9 +615,9 @@ legend b {
 .pd__sizes button {
     position: relative;
     padding: 12px 0;
-    border: 1px solid #d4d4d4;
+    border: 1px solid var(--color-product-border);
     border-radius: 3px;
-    background: #fff;
+    background: var(--color-card);
     font-family: var(--sf-font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -631,12 +631,12 @@ legend b {
 .pd__sizes button.is-active {
     border-color: var(--sf-ink);
     background: var(--sf-ink);
-    color: #fff;
+    color: var(--color-button-text);
 }
 
 .pd__sizes button:disabled {
     background: var(--sf-soft);
-    color: #b5b5b5;
+    color: var(--color-product-disabled);
     text-decoration: line-through;
     cursor: not-allowed;
 }
@@ -659,8 +659,8 @@ legend b {
     overflow-x: auto;
     border: 1px solid var(--sf-line);
     border-radius: 12px;
-    background: white;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+    background: var(--color-card);
+    box-shadow: 0 8px 24px var(--color-product-panel-shadow);
 }
 
 .pd__guide h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--sf-line); font-size: 14px; font-weight: 700; text-transform: uppercase; }
@@ -699,7 +699,7 @@ legend b {
 .pd__qty {
     display: flex;
     align-items: center;
-    border: 1px solid #d4d4d4;
+    border: 1px solid var(--color-product-border);
     border-radius: 3px;
 }
 
@@ -740,7 +740,7 @@ legend b {
     font-weight: 700;
     letter-spacing: 0.6px;
     text-transform: uppercase;
-    color: #fff;
+    color: var(--color-button-text);
     cursor: pointer;
 }
 
@@ -749,7 +749,7 @@ legend b {
 }
 
 .pd__add:disabled {
-    background: #cfcfcf;
+    background: var(--color-product-disabled-bg);
     cursor: not-allowed;
 }
 
@@ -760,7 +760,7 @@ legend b {
     padding: 12px;
     border: 1px solid var(--sf-line);
     border-radius: 3px;
-    background: #fafafa;
+    background: var(--color-soft-surface);
     list-style: none;
     font-size: 10px;
 }
@@ -771,16 +771,16 @@ legend b {
     gap: 8px;
 }
 
-.pd__perk-icon--shipping { color: #00a46b; }
-.pd__perk-icon--return { color: #444; }
-.pd__perk-icon--shield { color: #2563eb; }
+.pd__perk-icon--shipping { color: var(--color-product-shipping); }
+.pd__perk-icon--return { color: var(--color-product-return); }
+.pd__perk-icon--shield { color: var(--color-product-shield); }
 
 .pd__acc {
     margin-bottom: 12px;
     border: 1px solid var(--sf-line);
     border-radius: 3px;
-    background: #fff;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+    background: var(--color-card);
+    box-shadow: 0 1px 2px var(--color-product-small-shadow);
     overflow: hidden;
 }
 
@@ -825,8 +825,8 @@ legend b {
     padding: 12px 16px 16px;
     font-size: 13px;
     line-height: 1.6;
-    color: #525252;
-    background: #fafafa;
+    color: var(--color-product-description-muted);
+    background: var(--color-soft-surface);
 }
 
 .pd__bullets {
@@ -848,7 +848,7 @@ legend b {
 
 .stars::before {
     content: '★★★★★';
-    background: linear-gradient(90deg, var(--sf-yellow) calc(var(--r, 5) / 5 * 100%), #ddd 0);
+    background: linear-gradient(90deg, var(--sf-yellow) calc(var(--r, 5) / 5 * 100%), var(--color-control-border) 0);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -873,7 +873,7 @@ legend b {
     padding: 28px;
     border: 1px solid var(--sf-line);
     border-radius: 4px;
-    background: #fafafa;
+    background: var(--color-soft-surface);
 }
 
 .pd__score {
@@ -917,7 +917,7 @@ legend b {
 .pd__bar {
     height: 5px;
     border-radius: 3px;
-    background: #e5e5e5;
+    background: var(--color-border);
     overflow: hidden;
 }
 
@@ -1000,18 +1000,18 @@ h2 {
 
 .pd__review-top em {
     padding: 1px 5px;
-    border: 1px solid #a7e9c8;
+    border: 1px solid var(--color-product-success-border);
     border-radius: 2px;
-    background: #ecfdf5;
+    background: var(--color-account-success-bg);
     font-style: normal;
-    color: #0f7a4d;
+    color: var(--color-product-success-text);
 }
 
 .pd__review-body {
     margin: 8px 0;
     font-size: 11px;
     line-height: 1.6;
-    color: #525252;
+    color: var(--color-product-description-muted);
 }
 
 .pd__helpful {

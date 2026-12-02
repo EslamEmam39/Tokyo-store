@@ -22,8 +22,8 @@ function toggle() {
 </template>
 
 <style scoped>
-.wishlist-heart { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: #555; cursor: pointer; box-shadow: 0 1px 5px rgb(0 0 0 / 12%); }
-.wishlist-heart.is-saved { color: #e70034; }
-.wishlist-heart:focus-visible { outline: 2px solid #45121c; outline-offset: 2px; }
+.wishlist-heart { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--color-card); color: var(--color-wishlist-icon); cursor: pointer; box-shadow: 0 1px 5px var(--color-wishlist-shadow); }
+.wishlist-heart.is-saved { color: var(--color-wishlist-heart); }
+.wishlist-heart:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .wishlist-heart:disabled { opacity: .6; cursor: wait; }
 </style>

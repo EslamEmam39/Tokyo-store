@@ -42,7 +42,7 @@ function apply() {
 .filters, .filters__options, .filters__advanced { display: flex; flex-direction: column; gap: 14px; }
 .filters h2 { font-size: 14px; font-weight: 700; }
 .filters label { display: grid; gap: 5px; font-size: 12px; font-weight: 700; }
-.filters input:not([type='checkbox']), .filters select { width: 100%; padding: 8px; border: 1px solid var(--sf-line); background: white; }
+.filters input:not([type='checkbox']), .filters select { width: 100%; padding: 8px; border: 1px solid var(--sf-line); background: var(--color-card); }
 .filters .filters__check { display: flex; align-items: center; }
 .filters__toggle, .filters__advanced-toggle, .filters__search-submit { display: none; }
 @media (max-width: 800px) {

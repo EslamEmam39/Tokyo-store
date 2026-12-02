@@ -58,9 +58,9 @@ function paginationLabel(label: string): string {
 .catalog__intro { color: var(--sf-muted); font-size: 14px; }
 .catalog__tabs { display: flex; gap: 8px; overflow-x: auto; padding: 28px 0; border-bottom: 1px solid var(--sf-line); }
 .catalog__tabs button { flex: 0 0 auto; padding: 9px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-.catalog__tabs button[aria-pressed='true'] { background: var(--sf-ink); color: white; }
+.catalog__tabs button[aria-pressed='true'] { background: var(--sf-ink); color: var(--color-button-text); }
 .catalog__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; font-size: 12px; }
-.catalog__toolbar select { padding: 8px; border: 1px solid var(--sf-line); background: white; }
+.catalog__toolbar select { padding: 8px; border: 1px solid var(--sf-line); background: var(--color-card); }
 .catalog__content { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; margin-top: 24px; }
 .catalog__results > p { margin-bottom: 20px; }
 .catalog__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
