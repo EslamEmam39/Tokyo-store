@@ -3,6 +3,21 @@
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 
+.order-details-divider {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 1rem;
+}
+
+.order-details-items .fi-in-repeatable-item + .fi-in-repeatable-item {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 1rem;
+}
+
+.dark .order-details-divider,
+.dark .order-details-items .fi-in-repeatable-item + .fi-in-repeatable-item {
+    border-color: #40444b;
+}
+
 .catalog-stat-card {
     min-height: 112px;
     overflow: hidden;
