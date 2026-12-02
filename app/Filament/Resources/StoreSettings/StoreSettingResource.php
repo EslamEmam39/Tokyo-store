@@ -19,6 +19,10 @@ class StoreSettingResource extends Resource
     protected static ?string $model = StoreSetting::class;
     protected static string | \UnitEnum | null $navigationGroup = 'Settings';
 
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cog-6-tooth';
+
+    protected static ?int $navigationSort = 1;
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([

@@ -18,6 +18,10 @@ class StoreTheme extends Page
 
     protected static ?string $navigationLabel = 'Store Theme';
 
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-paint-brush';
+
+    protected static ?int $navigationSort = 2;
+
     protected string $view = 'filament.pages.store-theme';
 
     public ?array $data = [];

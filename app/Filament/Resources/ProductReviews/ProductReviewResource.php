@@ -17,7 +17,9 @@ class ProductReviewResource extends Resource
 {
     protected static ?string $model = ProductReview::class;
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Shop';
+    protected static string | \UnitEnum | null $navigationGroup = 'Customer Feedback';
+
+    protected static ?int $navigationSort = 1;
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 

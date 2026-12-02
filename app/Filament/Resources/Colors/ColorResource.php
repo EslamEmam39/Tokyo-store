@@ -25,6 +25,8 @@ class ColorResource extends Resource
 
     protected static string | \UnitEnum | null $navigationGroup = 'Catalog';
 
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-swatch';
+
     protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema

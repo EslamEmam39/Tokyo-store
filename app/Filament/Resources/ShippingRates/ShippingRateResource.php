@@ -21,7 +21,11 @@ use Filament\Tables\Table;
 class ShippingRateResource extends Resource
 {
     protected static ?string $model = ShippingRate::class;
-    protected static string | \UnitEnum | null $navigationGroup = 'Shop';
+    protected static string | \UnitEnum | null $navigationGroup = 'Shipping';
+
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-truck';
+
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

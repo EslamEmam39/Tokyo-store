@@ -23,7 +23,11 @@ class CityResource extends Resource
 {
     protected static ?string $model = City::class;
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Shop';
+    protected static string | \UnitEnum | null $navigationGroup = 'Shipping';
+
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-map-pin';
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

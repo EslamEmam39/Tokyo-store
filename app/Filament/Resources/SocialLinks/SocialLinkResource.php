@@ -20,7 +20,11 @@ use Filament\Tables\Table;
 class SocialLinkResource extends Resource
 {
     protected static ?string $model = SocialLink::class;
-    protected static string | \UnitEnum | null $navigationGroup = 'Settings';
+    protected static string | \UnitEnum | null $navigationGroup = 'Storefront';
+
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-share';
+
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

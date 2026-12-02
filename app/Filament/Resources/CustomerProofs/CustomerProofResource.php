@@ -23,7 +23,11 @@ class CustomerProofResource extends Resource
 {
     protected static ?string $model = CustomerProof::class;
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Shop';
+    protected static string | \UnitEnum | null $navigationGroup = 'Customer Feedback';
+
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-photo';
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

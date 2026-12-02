@@ -20,7 +20,11 @@ use Filament\Tables\Table;
 class AnnouncementItemResource extends Resource
 {
     protected static ?string $model = AnnouncementItem::class;
-    protected static string | \UnitEnum | null $navigationGroup = 'Settings';
+    protected static string | \UnitEnum | null $navigationGroup = 'Storefront';
+
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-megaphone';
+
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

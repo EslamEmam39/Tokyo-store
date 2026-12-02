@@ -16,7 +16,11 @@ use Filament\Tables\Table;
 class GovernorateResource extends Resource
 {
     protected static ?string $model = Governorate::class;
-    protected static string | \UnitEnum | null $navigationGroup = 'Shop';
+    protected static string | \UnitEnum | null $navigationGroup = 'Shipping';
+
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-map';
+
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

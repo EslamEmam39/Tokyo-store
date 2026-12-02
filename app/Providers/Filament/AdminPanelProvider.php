@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Models\StoreSettings\StoreSetting;
 use Filafly\Themes\Brisk\BriskTheme;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -19,6 +20,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Illuminate\Support\Facades\Storage;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -29,12 +31,27 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandName(fn (): string => StoreSetting::find(1)?->getTranslation('name', app()->getLocale()) ?: 'TOKYO')
+            ->brandLogo(function () {
+                $settings = StoreSetting::find(1);
+
+                return view('filament.brand', [
+                    'name' => $settings?->getTranslation('name', app()->getLocale()) ?: 'TOKYO',
+                    'logo' => $settings?->logo ? Storage::disk('public')->url($settings->logo) : null,
+                ]);
+            })
+            ->brandLogoHeight('2.5rem')
+            ->favicon(function (): string {
+                $favicon = StoreSetting::find(1)?->favicon;
+
+                return $favicon ? Storage::disk('public')->url($favicon) : asset('images/storefront/logo.svg');
+            })
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->plugin(BriskTheme::make())
             ->colors([
                 'primary' => Color::Amber,
             ])
-            ->navigationGroups(['Shop', 'Catalog'])
+            ->navigationGroups(['Shop', 'Catalog', 'Shipping', 'Customer Feedback', 'Storefront', 'Settings'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
