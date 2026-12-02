@@ -1,4 +1,5 @@
 export default {
+    contactMenu: { open: 'Contact us', whatsapp: 'WhatsApp' },
     announcementCode: { label: 'Code', copy: 'Copy code {code}', copied: 'Code copied', failed: 'Could not copy the code. Please copy it manually.' },
     pageTitles: { home: 'Home' },
     checkoutReview: { title: 'Final order review', edit: 'Edit', method: 'Method', payment: 'Payment', email: 'Receipt email', note: 'Please review your order details before placing your order.' },

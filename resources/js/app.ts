@@ -1,5 +1,6 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { i18n } from '@/i18n';
+import PrimeVue from 'primevue/config';
 
 void createInertiaApp({
     title: (title, page) => {
@@ -9,6 +10,7 @@ void createInertiaApp({
     },
     withApp: (app) => {
         app.use(i18n);
+        app.use(PrimeVue, { unstyled: true });
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
@@ -18,6 +20,6 @@ void createInertiaApp({
         });
     },
     progress: {
-        color: '#4B5563',
+        color: 'var(--color-progress)',
     },
 });

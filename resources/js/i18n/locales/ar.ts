@@ -1,4 +1,5 @@
 export default {
+    contactMenu: { open: 'تواصل معنا', whatsapp: 'واتساب' },
     announcementCode: { label: 'الكود', copy: 'نسخ الكود {code}', copied: 'تم نسخ الكود', failed: 'تعذر نسخ الكود. يرجى نسخه يدويًا.' },
     pageTitles: { home: 'الرئيسية' },
     checkoutReview: { title: 'المراجعة النهائية للطلب', edit: 'تعديل', method: 'طريقة التوصيل', payment: 'الدفع', email: 'البريد الإلكتروني', note: 'يرجى مراجعة بيانات طلبك قبل تأكيده.' },
