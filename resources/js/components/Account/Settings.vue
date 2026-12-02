@@ -49,38 +49,38 @@ function deleteAccount() { deleteForm.delete('/account', { errorBag: 'deleteAcco
 </template>
 
 <style scoped>
-.account-settings { padding: 28px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; }
+.account-settings { padding: 28px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-card); }
 .account-settings h2 { margin: 0; font-size: 20px; font-weight: 800; text-transform: uppercase; }
-.settings-description { margin: 8px 0 0; color: #737373; font-size: 13px; }
-.settings-card { margin-top: 24px; padding: 20px; border: 1px solid #e5e5e5; border-radius: 4px; }
+.settings-description { margin: 8px 0 0; color: var(--color-text-muted); font-size: 13px; }
+.settings-card { margin-top: 24px; padding: 20px; border: 1px solid var(--color-border); border-radius: 4px; }
 .settings-card h3 { margin: 0 0 16px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
-.settings-card .settings-card-title { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid #e5e5e5; }
-.settings-danger { border-color: #fca5a5; background: #fff8f8; color: #b91c1c; }
-.settings-danger .settings-card-title { border-color: #fecaca; }
-.settings-danger .settings-description { color: #b91c1c; }
-.settings-delete { margin-top: 18px; padding: 11px 16px; border: 0; background: #b91c1c; color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.settings-card .settings-card-title { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
+.settings-danger { border-color: var(--color-account-danger-border); background: var(--color-account-danger-bg); color: var(--color-account-danger); }
+.settings-danger .settings-card-title { border-color: var(--color-account-danger-divider); }
+.settings-danger .settings-description { color: var(--color-account-danger); }
+.settings-delete { margin-top: 18px; padding: 11px 16px; border: 0; background: var(--color-account-danger); color: var(--color-button-text); font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .settings-delete:disabled { opacity: .65; cursor: not-allowed; }
-.delete-dialog { width: min(420px, calc(100% - 32px)); margin: auto; padding: 24px; border: 1px solid #e5e5e5; border-radius: 6px; background: #fff; color: #111; }
-.delete-dialog::backdrop { background: rgb(0 0 0 / 60%); backdrop-filter: blur(2px); }
-.delete-dialog h3 { margin: 0; color: #b91c1c; font-size: 16px; font-weight: 800; }
-.delete-dialog p { margin: 12px 0; color: #555; font-size: 13px; line-height: 1.6; }
+.delete-dialog { width: min(420px, calc(100% - 32px)); margin: auto; padding: 24px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-card); color: var(--color-body-text); }
+.delete-dialog::backdrop { background: var(--color-dialog-overlay); backdrop-filter: blur(2px); }
+.delete-dialog h3 { margin: 0; color: var(--color-account-danger); font-size: 16px; font-weight: 800; }
+.delete-dialog p { margin: 12px 0; color: var(--color-account-focus); font-size: 13px; line-height: 1.6; }
 .delete-dialog label { display: block; margin: 16px 0 6px; font-size: 12px; font-weight: 700; }
-.delete-dialog input { width: 100%; padding: 10px; border: 1px solid #ccc; }
-.delete-dialog .settings-error { color: #b91c1c; }
+.delete-dialog input { width: 100%; padding: 10px; border: 1px solid var(--color-input-border); }
+.delete-dialog .settings-error { color: var(--color-account-danger); }
 .delete-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-.delete-actions button { padding: 10px 14px; border: 1px solid #ccc; background: white; font-size: 12px; font-weight: 700; }
-.delete-actions button[type=submit] { border-color: #b91c1c; background: #b91c1c; color: #fff; }
+.delete-actions button { padding: 10px 14px; border: 1px solid var(--color-input-border); background: var(--color-card); font-size: 12px; font-weight: 700; }
+.delete-actions button[type=submit] { border-color: var(--color-account-danger); background: var(--color-account-danger); color: var(--color-button-text); }
 .delete-actions button:disabled { opacity: .6; }
 .settings-field { margin-top: 16px; }
 .settings-field label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 700; }
-.settings-input { display: flex; align-items: center; border: 1px solid #ccc; }
-.settings-input:focus-within { outline: 2px solid #555; }
+.settings-input { display: flex; align-items: center; border: 1px solid var(--color-input-border); }
+.settings-input:focus-within { outline: 2px solid var(--color-account-focus); }
 .settings-input input { flex: 1; min-width: 0; padding: 10px; border: 0; outline: 0; }
-.settings-input button { padding: 8px 10px; color: #666; }
-.settings-hint { margin-top: 6px; color: #737373; font-size: 12px; }
-.settings-error { margin-top: 6px; color: #b91c1c; font-size: 12px; }
-.settings-success { margin-top: 16px; padding: 12px; background: #ecfdf5; color: #047857; font-size: 13px; }
-.settings-submit, .settings-signout { margin-top: 18px; padding: 11px 16px; border: 1px solid #111; background: #111; color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.settings-input button { padding: 8px 10px; color: var(--color-secondary-text); }
+.settings-hint { margin-top: 6px; color: var(--color-text-muted); font-size: 12px; }
+.settings-error { margin-top: 6px; color: var(--color-account-danger); font-size: 12px; }
+.settings-success { margin-top: 16px; padding: 12px; background: var(--color-account-success-bg); color: var(--color-account-success-text); font-size: 13px; }
+.settings-submit, .settings-signout { margin-top: 18px; padding: 11px 16px; border: 1px solid var(--color-body-text); background: var(--color-body-text); color: var(--color-button-text); font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .settings-submit:disabled { opacity: .6; }
-.settings-signout { background: #fff; color: #111; }
+.settings-signout { background: var(--color-card); color: var(--color-body-text); }
 </style>

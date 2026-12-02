@@ -42,22 +42,22 @@ onBeforeUnmount(clearPreview);
 </template>
 
 <style scoped>
-.edit-profile { padding: 28px; border: 1px solid #e4e4e4; border-radius: 6px; background: white; }
-.edit-profile__heading { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+.edit-profile { padding: 28px; border: 1px solid var(--color-account-border); border-radius: 6px; background: var(--color-card); }
+.edit-profile__heading { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--color-divider); }
 .edit-profile__heading h2 { margin: 0; font-size: 17px; font-weight: 800; text-transform: uppercase; }
-.edit-profile__heading p, .edit-profile__hint, .edit-profile__photo p { margin: 4px 0 0; color: #777; font-size: 12px; }
+.edit-profile__heading p, .edit-profile__hint, .edit-profile__photo p { margin: 4px 0 0; color: var(--color-subtle-text); font-size: 12px; }
 .edit-profile form > label { display: block; margin: 20px 0 7px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
-.edit-profile form > input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; background: white; color: #111; }
-.edit-profile form > input[readonly] { background: #f6f6f6; color: #666; }
+.edit-profile form > input { width: 100%; padding: 10px 12px; border: 1px solid var(--color-input-border); background: var(--color-card); color: var(--color-body-text); }
+.edit-profile form > input[readonly] { background: var(--color-account-readonly); color: var(--color-secondary-text); }
 .edit-profile__photo { display: flex; align-items: center; gap: 16px; }
-.edit-profile__avatar { display: grid; width: 58px; height: 58px; overflow: hidden; place-items: center; border-radius: 50%; background: #111; color: white; font-weight: 700; }
+.edit-profile__avatar { display: grid; width: 58px; height: 58px; overflow: hidden; place-items: center; border-radius: 50%; background: var(--color-body-text); color: var(--color-button-text); font-weight: 700; }
 .edit-profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
-.edit-profile__upload { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #ccc; font-size: 11px; font-weight: 700; cursor: pointer; }
+.edit-profile__upload { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--color-input-border); font-size: 11px; font-weight: 700; cursor: pointer; }
 .edit-profile__upload input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.edit-profile__remove { display: block; margin-top: 5px; color: #c00; font-size: 11px; }
-.edit-profile__error { margin-top: 5px; color: #b91c1c; font-size: 12px; }
-.edit-profile__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee; }
-.edit-profile__actions button { padding: 9px 15px; border: 1px solid #ccc; font-size: 12px; font-weight: 700; }
-.edit-profile__actions button[type=submit] { display: inline-flex; align-items: center; gap: 6px; border-color: #111; background: #111; color: #fff; }
+.edit-profile__remove { display: block; margin-top: 5px; color: var(--color-account-remove); font-size: 11px; }
+.edit-profile__error { margin-top: 5px; color: var(--color-account-danger); font-size: 12px; }
+.edit-profile__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-divider); }
+.edit-profile__actions button { padding: 9px 15px; border: 1px solid var(--color-input-border); font-size: 12px; font-weight: 700; }
+.edit-profile__actions button[type=submit] { display: inline-flex; align-items: center; gap: 6px; border-color: var(--color-body-text); background: var(--color-body-text); color: var(--color-button-text); }
 .edit-profile__actions button:disabled { opacity: .6; }
 </style>
