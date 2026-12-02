@@ -2,6 +2,7 @@
 import Header from '@/components/Storefront/Header.vue';
 import Footer from '@/components/Storefront/Footer.vue';
 import CartDrawer from '@/components/Cart/Drawer.vue';
+import ContactMenu from '@/components/Storefront/ContactMenu.vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import type { StoreSettings } from '@/types/storeSettings';
 import { watch } from 'vue';
@@ -26,5 +27,6 @@ watch(() => page.props.locale, (value) => {
         </main>
         <Footer />
         <CartDrawer />
+        <ContactMenu />
     </div>
 </template>

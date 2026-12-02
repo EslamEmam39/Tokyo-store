@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Facebook, Instagram, Music2, MessageCircle, Youtube } from 'lucide-vue-next';
+import SocialIcon from '@/components/Storefront/SocialIcon.vue';
 import type { StoreSettings } from '@/types/storeSettings';
 
 const page = usePage<{ storeSettings: StoreSettings }>();
-const icons = { instagram: Instagram, facebook: Facebook, tiktok: Music2, youtube: Youtube } as const;
+const platforms = ['instagram', 'facebook', 'tiktok', 'youtube', 'x'];
 
 const columns: { title: string; links: { label: string; href?: string }[] }[] = [
     { title: 'footer.shop', links: [
@@ -39,7 +39,7 @@ const year = new Date().getFullYear();
                 <p>{{ page.props.storeSettings.footer_description || $t('footer.slogan') }}</p>
                 <p v-if="page.props.storeSettings.email"><a :href="`mailto:${page.props.storeSettings.email}`">{{ page.props.storeSettings.email }}</a></p>
                 <p v-if="page.props.storeSettings.phone"><a :href="`tel:${page.props.storeSettings.phone}`">{{ page.props.storeSettings.phone }}</a></p>
-                <ul class="footer__social"><li v-for="social in page.props.storeSettings.social_links" :key="social.platform"><a v-if="social.platform in icons || social.platform === 'x'" :href="social.url" :aria-label="social.platform" target="_blank" rel="noopener noreferrer"><span v-if="social.platform === 'x'">X</span><component :is="icons[social.platform as keyof typeof icons]" v-else :size="15" /></a></li><li v-if="page.props.storeSettings.whatsapp"><a :href="`https://wa.me/${page.props.storeSettings.whatsapp.replace(/\D/g, '')}`" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><MessageCircle :size="15" /></a></li></ul>
+                <ul class="footer__social"><li v-for="social in page.props.storeSettings.social_links" :key="social.platform"><a v-if="platforms.includes(social.platform)" :href="social.url" :aria-label="social.platform" target="_blank" rel="noopener noreferrer"><SocialIcon :platform="social.platform" :size="15" /></a></li><li v-if="page.props.storeSettings.whatsapp"><a :href="`https://wa.me/${page.props.storeSettings.whatsapp.replace(/\D/g, '')}`" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><SocialIcon platform="whatsapp" :size="15" /></a></li></ul>
             </div>
 
             <nav v-for="column in columns" :key="column.title" class="footer__col" :aria-label="$t(column.title)">
@@ -60,17 +60,17 @@ const year = new Date().getFullYear();
 </template>
 
 <style scoped>
-.footer { background: var(--sf-dark-2); color: #a8a8a8; }
+.footer { background: var(--color-footer-bg); color: var(--color-footer-text); }
 .footer__top {
     display: grid;
     grid-template-columns: 1.6fr repeat(4, 1fr);
     gap: 32px;
     padding-block: 64px 56px;
 }
-.footer__logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+.footer__logo { display: inline-flex; align-items: center; gap: 10px; color: var(--color-footer-heading); text-decoration: none; }
 .footer__logo span { display: flex; flex-direction: column; line-height: 1.1; }
 .footer__logo strong { font-family: var(--sf-font-display); font-size: 14px; font-weight: 900; }
-.footer__logo small { font-family: var(--sf-font-mono); font-size: 7px; letter-spacing: 2px; text-transform: uppercase; color: #8c8c8c; }
+.footer__logo small { font-family: var(--sf-font-mono); font-size: 7px; letter-spacing: 2px; text-transform: uppercase; color: var(--color-footer-icon); }
 .footer__brand p { max-width: 230px; margin: 18px 0 16px; font-size: 12px; line-height: 1.65; }
 .footer__social { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .footer__social a {
@@ -79,20 +79,20 @@ const year = new Date().getFullYear();
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: #1c1c1c;
+    background: var(--color-footer-icon-bg);
     font-size: 9px;
     font-weight: 700;
-    color: #8c8c8c;
+    color: var(--color-footer-icon);
     text-decoration: none;
 }
-.footer__social a:hover { color: #fff; }
-h3 { margin: 0 0 18px; font-family: var(--sf-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+.footer__social a:hover { color: var(--color-footer-heading); }
+h3 { margin: 0 0 18px; font-family: var(--sf-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--color-footer-heading); }
 :global(html[dir='rtl']) h3 { font-family: Arial, sans-serif; letter-spacing: normal; }
 .footer__col ul { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
-.footer__col a, .footer__unavailable { font-size: 12px; color: #a8a8a8; text-decoration: none; }
-.footer__unavailable { color: #777; }
-.footer__unavailable small { margin-inline-start: 3px; font-size: 9px; color: #888; }
-.footer__col a:hover { color: #fff; }
+.footer__col a, .footer__unavailable { font-size: 12px; color: var(--color-footer-text); text-decoration: none; }
+.footer__unavailable { color: var(--color-subtle-text); }
+.footer__unavailable small { margin-inline-start: 3px; font-size: 9px; color: var(--color-placeholder-text); }
+.footer__col a:hover { color: var(--color-footer-heading); }
 .footer a:focus-visible { outline: 2px solid var(--sf-yellow); outline-offset: 2px; }
 .footer__bottom {
     display: flex;
@@ -100,13 +100,13 @@ h3 { margin: 0 0 18px; font-family: var(--sf-font-mono); font-size: 11px; font-w
     justify-content: space-between;
     gap: 16px;
     padding-block: 20px 28px;
-    border-top: 1px solid #262626;
+    border-top: 1px solid var(--color-footer-divider);
 }
-.footer__bottom > p { margin: 0; font-size: 10px; color: #6f6f6f; }
+.footer__bottom > p { margin: 0; font-size: 10px; color: var(--color-footer-subtle); }
 .footer__pay { display: flex; align-items: center; gap: 10px; }
-.footer__pay-label { font-family: var(--sf-font-mono); font-size: 8px; letter-spacing: 0.6px; text-transform: uppercase; color: #6f6f6f; }
+.footer__pay-label { font-family: var(--sf-font-mono); font-size: 8px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--color-footer-subtle); }
 .footer__pay ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.footer__pay li { padding: 3px 7px; border: 1px solid #333; border-radius: 3px; background: #111; font-size: 8px; font-weight: 700; color: #ddd; }
+.footer__pay li { padding: 3px 7px; border: 1px solid var(--color-footer-payment-border); border-radius: 3px; background: var(--color-footer-payment-bg); font-size: 8px; font-weight: 700; color: var(--color-footer-payment-text); }
 @media (max-width: 900px) {
     .footer__top { grid-template-columns: repeat(2, 1fr); }
     .footer__brand { grid-column: 1 / -1; }
