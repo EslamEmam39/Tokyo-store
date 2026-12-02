@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Facebook, Instagram, Music2, MessageCircle, Youtube } from 'lucide-vue-next';
+import type { StoreSettings } from '@/types/storeSettings';
+
+const page = usePage<{ storeSettings: StoreSettings }>();
+const icons = { instagram: Instagram, facebook: Facebook, tiktok: Music2, youtube: Youtube } as const;
 
 const columns: { title: string; links: { label: string; href?: string }[] }[] = [
     { title: 'footer.shop', links: [
@@ -27,11 +32,14 @@ const year = new Date().getFullYear();
     <footer class="footer">
         <div class="storefront-container footer__top">
             <div class="footer__brand">
-                <Link href="/" class="footer__logo" aria-label="Tokyo Brand Shoes">
-                    <img src="/images/storefront/logo-mark.svg" alt="" width="36" height="36" />
-                    <span><strong>TOKYO</strong><small>Brand shoes</small></span>
+                <Link href="/" class="footer__logo" :aria-label="page.props.storeSettings.name">
+                    <img :src="page.props.storeSettings.logo_url ?? '/images/storefront/logo-mark.svg'" alt="" width="36" height="36" />
+                    <span><strong>{{ page.props.storeSettings.name }}</strong><small>{{ page.props.storeSettings.tagline }}</small></span>
                 </Link>
-                <p>{{ $t('footer.slogan') }}</p>
+                <p>{{ page.props.storeSettings.footer_description || $t('footer.slogan') }}</p>
+                <p v-if="page.props.storeSettings.email"><a :href="`mailto:${page.props.storeSettings.email}`">{{ page.props.storeSettings.email }}</a></p>
+                <p v-if="page.props.storeSettings.phone"><a :href="`tel:${page.props.storeSettings.phone}`">{{ page.props.storeSettings.phone }}</a></p>
+                <ul class="footer__social"><li v-for="social in page.props.storeSettings.social_links" :key="social.platform"><a v-if="social.platform in icons || social.platform === 'x'" :href="social.url" :aria-label="social.platform" target="_blank" rel="noopener noreferrer"><span v-if="social.platform === 'x'">X</span><component :is="icons[social.platform as keyof typeof icons]" v-else :size="15" /></a></li><li v-if="page.props.storeSettings.whatsapp"><a :href="`https://wa.me/${page.props.storeSettings.whatsapp.replace(/\D/g, '')}`" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><MessageCircle :size="15" /></a></li></ul>
             </div>
 
             <nav v-for="column in columns" :key="column.title" class="footer__col" :aria-label="$t(column.title)">
@@ -46,7 +54,7 @@ const year = new Date().getFullYear();
         </div>
 
         <div class="storefront-container footer__bottom">
-            <p>{{ $t('footer.copyright', { year }) }}</p>
+            <p>© {{ year }} {{ page.props.storeSettings.name }} {{ page.props.storeSettings.tagline }}</p>
         </div>
     </footer>
 </template>

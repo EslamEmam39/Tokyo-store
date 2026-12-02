@@ -1,28 +1,30 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import type { StoreSettings } from '@/types/storeSettings';
 defineProps<{ title: string; eyebrow: string; description: string; loginHeader?: boolean }>();
 const { t } = useI18n();
+const page = usePage<{ storeSettings: StoreSettings }>();
 </script>
 
 <template>
 
     <Head :title="title" />
+    <Head v-if="page.props.storeSettings.favicon_url"><link rel="icon" :href="page.props.storeSettings.favicon_url" /></Head>
     <main class="auth-page">
         <header class="auth-header">
             <Link v-if="loginHeader" href="/" class="flex items-center gap-3 text-white no-underline"
-                aria-label="Tokyo Brand Shoes">
+                :aria-label="page.props.storeSettings.name">
                 <span class="relative grid size-10 shrink-0 place-items-center" aria-hidden="true">
-                    <img src="/images/storefront/logo.svg" alt="" class="absolute inset-0 size-full">
-                    <img src="/images/storefront/logo-mark.svg" alt="" class="relative w-6"></span>
+                    <img v-if="page.props.storeSettings.logo_url" :src="page.props.storeSettings.logo_url" alt="" class="absolute inset-0 size-full object-contain">
+                    <template v-else><img src="/images/storefront/logo.svg" alt="" class="absolute inset-0 size-full"><img src="/images/storefront/logo-mark.svg" alt="" class="relative w-6"></template></span>
                 <span class="flex flex-col leading-none"><strong
-                        class="text-[16px] font-extrabold tracking-tight">TOKYO</strong><span
-                        class="mt-1 text-[8px] font-semibold tracking-[0.22em] text-neutral-400">BRAND
-                        SHOES</span></span>
+                        class="text-[16px] font-extrabold tracking-tight">{{ page.props.storeSettings.name }}</strong><span
+                        class="mt-1 text-[8px] font-semibold tracking-[0.22em] text-neutral-400">{{ page.props.storeSettings.tagline }}</span></span>
             </Link>
-            <Link v-else href="/" class="auth-brand" aria-label="Tokyo Brand Shoes">
+            <Link v-else href="/" class="auth-brand" :aria-label="page.props.storeSettings.name">
                 <img
-                    src="/images/storefront/logo-mark.svg" alt=""><span>TOKYO <small>BRAND SHOES</small></span></Link>
+                    :src="page.props.storeSettings.logo_url ?? '/images/storefront/logo-mark.svg'" alt=""><span>{{ page.props.storeSettings.name }} <small>{{ page.props.storeSettings.tagline }}</small></span></Link>
             <Link href="/" class="auth-guest">{{ t('resetPage.guest') }} <span aria-hidden="true">→</span></Link>
         </header>
         <div :class="loginHeader ? 'flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-12' : 'contents'">
@@ -36,7 +38,7 @@ const { t } = useI18n();
                 </div>
             </section>
         </div>
-        <footer class="auth-footer">{{ t('resetPage.copyright', { year: new Date().getFullYear() }) }}</footer>
+        <footer class="auth-footer">© {{ new Date().getFullYear() }} {{ page.props.storeSettings.name }} {{ page.props.storeSettings.tagline }}</footer>
     </main>
 </template>
 

@@ -22,7 +22,7 @@ defineProps<{
 
 <template>
 
-    <Head title="Home" />
+    <Head :title="$t('pageTitles.home')" />
     <Layout>
         <HeroSection />
         <Benefits />

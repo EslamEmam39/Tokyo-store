@@ -1,10 +1,12 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { i18n } from '@/i18n';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title, page) => {
+        const settings = page.props.storeSettings as { name?: string } | undefined;
+        const name = settings?.name || 'TOKYO';
+        return title ? `${title} - ${name}` : name;
+    },
     withApp: (app) => {
         app.use(i18n);
         app.directive('focus', {
