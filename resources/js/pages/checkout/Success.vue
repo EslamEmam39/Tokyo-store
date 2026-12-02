@@ -25,11 +25,11 @@ const price = (value: number) => new Intl.NumberFormat('en-EG', { style: 'curren
 
 <style scoped>
 .order-success { min-height: 60vh; display: grid; place-items: start center; padding-block: 64px 80px; }
-.order-success__card { width: min(100%, 520px); padding: 36px; border: 1px solid #ddd; background: white; text-align: center; }
-.order-success__card > svg { color: #18834a; }
+.order-success__card { width: min(100%, 520px); padding: 36px; border: 1px solid var(--color-control-border); background: var(--color-card); text-align: center; }
+.order-success__card > svg { color: var(--color-success); }
 .order-success__card h1 { margin: 16px 0; font-size: 25px; text-transform: uppercase; }
-.order-success__card p { color: #666; font-size: 14px; }
-.order-success__card dl { margin: 24px 0; padding-block: 12px; border-block: 1px solid #eee; text-align: start; }
+.order-success__card p { color: var(--color-secondary-text); font-size: 14px; }
+.order-success__card dl { margin: 24px 0; padding-block: 12px; border-block: 1px solid var(--color-divider); text-align: start; }
 .order-success__card dl div { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0; }
 .order-success__card dd { margin: 0; font-weight: 700; }
 .order-success__card a { display: inline-flex; margin-top: 12px; }
