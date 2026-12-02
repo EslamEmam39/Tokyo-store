@@ -4,6 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Database\Seeders\Catalog\CatalogSeeder;
+use Database\Seeders\StoreSettings\StoreSettingsSeeder;
+use Database\Seeders\StoreSettings\SocialLinksSeeder;
+use Database\Seeders\StoreSettings\AnnouncementItemsSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -32,5 +35,6 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(CatalogSeeder::class);
+        $this->call([StoreSettingsSeeder::class, SocialLinksSeeder::class, AnnouncementItemsSeeder::class]);
     }
 }
