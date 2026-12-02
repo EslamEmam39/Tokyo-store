@@ -13,6 +13,6 @@ function submit() { form.post('/forgot-password'); }
             <label for="email">{{ t('account.email') }} *</label><div class="auth-field"><Mail :size="16" aria-hidden="true"/><input id="email" v-model="form.email" type="email" autocomplete="email" required></div><p v-if="form.errors.email" class="auth-error" role="alert">{{ form.errors.email }}</p>
             <button class="auth-submit inline-flex items-center justify-center gap-3" :disabled="form.processing">{{ t('account.send') }} <ArrowRight :size="16" aria-hidden="true" class="rtl:rotate-180"/></button>
         </form>
-        <p class="auth-note border-t border-white/10 pt-5"><Link href="/login" class="inline-flex items-center gap-2"><ArrowLeft :size="14" aria-hidden="true" class="rtl:rotate-180"/>{{ t('account.back') }}</Link></p>
+        <p class="auth-note border-t border-[var(--color-auth-tailwind-divider)] pt-5"><Link href="/login" class="inline-flex items-center gap-2"><ArrowLeft :size="14" aria-hidden="true" class="rtl:rotate-180"/>{{ t('account.back') }}</Link></p>
     </Layout>
 </template>

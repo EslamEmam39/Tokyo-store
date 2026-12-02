@@ -37,7 +37,7 @@ function submit() { form.post('/login', { onFinish: () => form.reset('password')
             <label class="auth-check"><input v-model="form.remember" type="checkbox">{{ t('account.remember') }}</label>
             <button class="auth-submit inline-flex items-center justify-center gap-3" :disabled="form.processing">{{ t('account.submitSignIn') }} <ArrowRight :size="16" aria-hidden="true" class="rtl:rotate-180" /></button>
         </form>
-        <p class="auth-note border-t border-white/10 pt-5">{{ t('account.noAccount') }} <Link href="/register">{{
+        <p class="auth-note border-t border-[var(--color-auth-tailwind-divider)] pt-5">{{ t('account.noAccount') }} <Link href="/register">{{
             t('account.signUp') }}</Link>
         </p>
         <p class="auth-note font-mono text-[11px] uppercase tracking-widest">
