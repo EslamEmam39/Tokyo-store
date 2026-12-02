@@ -6,11 +6,18 @@ import { useI18n } from 'vue-i18n';
 import type { StoreSettings } from '@/types/storeSettings';
 
 type NavigationItem = { name: string; slug: string };
-const page = usePage<{ storeSettings: StoreSettings; auth?: { user?: { id: number } | null }; navigation?: { categories: NavigationItem[]; brands: NavigationItem[] }; cartItems?: { quantity: number }[]; wishlistIds?: number[] }>();
+type StoreTheme = { active_theme: string; promo_text: string | null; promo_code: string | null };
+const page = usePage<{ storeSettings: StoreSettings; storeTheme?: StoreTheme; auth?: { user?: { id: number } | null }; navigation?: { categories: NavigationItem[]; brands: NavigationItem[] }; cartItems?: { quantity: number }[]; wishlistIds?: number[] }>();
 const { locale, t } = useI18n({ useScope: 'global' });
 const announcementIcons = { truck: Truck, tag: Tag, info: Info, help: CircleHelp, package: Package } as const;
 const copiedAnnouncement = ref<number | null>(null);
 const copyStatus = ref('');
+const announcements = computed(() => {
+    const theme = page.props.storeTheme;
+    const items = page.props.storeSettings.announcements;
+    if (theme?.active_theme !== 'black-friday' || (!theme.promo_text && !theme.promo_code)) return items;
+    return [{ id: -1, text: theme.promo_text ?? '', icon: 'tag', url: null, copy_code: theme.promo_code }, ...items];
+});
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
 async function copyAnnouncement(id: number, code: string) {
     if (copyTimer) clearTimeout(copyTimer);
@@ -48,11 +55,11 @@ function search() {
 
 <template>
     <header class="site-header">
-        <div v-if="page.props.storeSettings.announcements.length" class="site-header__announcement">
+        <div v-if="announcements.length" class="site-header__announcement">
             <div class="site-header__announcement-viewport storefront-container">
-                <div class="site-header__announcement-track" :class="{ 'has-multiple': page.props.storeSettings.announcements.length > 1 }">
+                <div class="site-header__announcement-track" :class="{ 'has-multiple': announcements.length > 1 }">
                     <ul v-for="copy in 2" :key="copy" class="site-header__announcement-list" :class="{ 'site-header__announcement-copy': copy === 2 }" :aria-hidden="copy === 2 ? 'true' : undefined">
-                        <li v-for="item in page.props.storeSettings.announcements" :key="item.id">
+                        <li v-for="item in announcements" :key="item.id">
                             <a v-if="item.url" :href="item.url" :tabindex="copy === 2 ? -1 : undefined"><component :is="announcementIcons[item.icon as keyof typeof announcementIcons]" v-if="item.icon && item.icon in announcementIcons" :size="14" aria-hidden="true" />{{ item.text }}</a>
                             <span v-else><component :is="announcementIcons[item.icon as keyof typeof announcementIcons]" v-if="item.icon && item.icon in announcementIcons" :size="14" aria-hidden="true" />{{ item.text }}</span>
                             <button v-if="item.copy_code" type="button" class="site-header__copy-code" :tabindex="copy === 2 ? -1 : undefined" :aria-label="t('announcementCode.copy', { code: item.copy_code })" @click="copyAnnouncement(item.id, item.copy_code)"><span>{{ t('announcementCode.label') }}: {{ item.copy_code }}</span><Check v-if="copiedAnnouncement === item.id" :size="13" class="site-header__copy-success" aria-hidden="true" /><Copy v-else :size="13" aria-hidden="true" /></button>

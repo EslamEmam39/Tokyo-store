@@ -1,6 +1,13 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { i18n } from '@/i18n';
 import PrimeVue from 'primevue/config';
+
+if (typeof document !== 'undefined') {
+    router.on('navigate', (event) => {
+        const theme = event.detail.page.props.storeTheme as { active_theme?: string } | undefined;
+        document.documentElement.dataset.theme = theme?.active_theme ?? 'default';
+    });
+}
 
 void createInertiaApp({
     title: (title, page) => {

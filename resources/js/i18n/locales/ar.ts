@@ -1,4 +1,5 @@
 export default {
+    themeCountdown: { title: 'بلاك فرايداي', shop: 'تسوّق الآن', day: 'ي', hour: 'س', minute: 'د', second: 'ث', remaining: 'متبقي {days} يوم و{hours} ساعة و{minutes} دقيقة و{seconds} ثانية' },
     contactMenu: { open: 'تواصل معنا', whatsapp: 'واتساب' },
     announcementCode: { label: 'الكود', copy: 'نسخ الكود {code}', copied: 'تم نسخ الكود', failed: 'تعذر نسخ الكود. يرجى نسخه يدويًا.' },
     pageTitles: { home: 'الرئيسية' },

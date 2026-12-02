@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Services\Cart\CartService;
 use App\Services\Wishlist\WishlistService;
+use App\Services\StoreSettings\StoreThemeService;
 use App\Models\StoreSettings\StoreSetting;
 use App\Models\StoreSettings\SocialLink;
 use App\Models\StoreSettings\AnnouncementItem;
@@ -47,6 +48,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'locale' => app()->getLocale(),
+            'storeTheme' => fn (): array => app(StoreThemeService::class)->resolve(StoreSetting::find(1)),
             'storeSettings' => function (): array {
                 $settings = StoreSetting::find(1);
                 $locale = app()->getLocale();

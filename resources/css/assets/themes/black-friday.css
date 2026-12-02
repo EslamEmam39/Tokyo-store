@@ -1,0 +1,335 @@
+html[data-theme='black-friday'] {
+    /* ===== الأساسيات: صفحة فاتحة دافئة ===== */
+    --color-bg: #f4f2ee;
+    --color-surface: #ffffff;
+    --color-card: #ffffff;
+    --color-text: #111111;
+    --color-text-muted: #555555;
+    --color-border: #e3dfd6;
+
+    /* ===== الألوان الرئيسية: أسود + ذهبي + برتقالي ناري ===== */
+    --color-primary: #111111;
+    --color-primary-contrast: #ffc83d;
+    --color-accent: #ff3d00;
+    --color-gold: #ffc83d;
+    --color-gold-deep: #e6a800;
+
+    /* ===== الهيدر والفوتر والشريط ===== */
+    --color-header-bg: #0a0a0a;
+    --color-footer-bg: #0a0a0a;
+    --promo-bar-bg: #ffc83d;
+    --promo-bar-text: #111111;
+
+    /* ===== النصوص ===== */
+    --color-body-text: #111111;
+    --color-secondary-text: #444444;
+    --color-subtle-text: #666666;
+    --color-placeholder-text: #737373;
+    --color-disabled-text: #999999;
+
+    /* ===== الحدود والفواصل ===== */
+    --color-divider: #e8e4db;
+    --color-control-border: #cfc9bb;
+    --color-input-border: #bdb6a5;
+    --color-image-placeholder: #eceae4;
+    --color-soft-surface: #f0ede6;
+    --color-review-surface: #faf8f4;
+    --color-step-connector: #cfc9bb;
+
+    /* ===== الحالات ===== */
+    --color-error: #c62828;
+    --color-success: #1b7f4b;
+
+    /* ===== الأزرار ===== */
+    --color-button-bg: #111111;
+    --color-button-text: #ffc83d;
+
+    /* ===== الحساب ===== */
+    --color-account-bg: #f4f2ee;
+    --color-account-border: #e3dfd6;
+    --color-account-readonly: #eceae4;
+    --color-account-danger: #c62828;
+    --color-account-danger-bg: #fdecec;
+    --color-account-success-bg: #e6f6ee;
+    --color-account-success-text: #1b7f4b;
+    --color-account-focus: #111111;
+    --color-account-tailwind-card: #ffffff;
+    --color-account-tailwind-border: #e3dfd6;
+    --color-account-tailwind-border-strong: #bdb6a5;
+    --color-account-tailwind-muted: #666666;
+    --color-account-tailwind-disabled: #999999;
+    --color-account-tailwind-text: #111111;
+    --color-account-tailwind-dark: #111111;
+    --color-account-tailwind-surface: #f0ede6;
+    --color-account-tailwind-hover: #e8e4db;
+    --color-account-tailwind-unverified-text: #444444;
+
+    /* ===== الهيدر ===== */
+    --color-header-link: #ffffff;
+    --color-header-hover: #ffc83d;
+    --color-header-dropdown-bg: #1c1c1c;
+    --color-header-sale: #ff6a3d;
+    --color-header-code-bg: #1c1c1c;
+    --color-header-code-border: #333333;
+
+    /* ===== المنتجات ===== */
+    --color-product-badge-bg: #ff3d00;
+    --color-product-limited-text: #111111;
+    --color-product-brand: #555555;
+    --color-product-meta-muted: #737373;
+    --color-product-meta: #666666;
+    --color-footer-muted: #707070;
+    --color-product-description: #333333;
+    --color-product-description-muted: #555555;
+    --color-product-border: #e3dfd6;
+    --color-product-disabled: #999999;
+    --color-product-disabled-bg: #e8e4db;
+    --color-product-added: #1b7f4b;
+
+    /* ===== أخرى ===== */
+    --color-contact-text: #111111;
+    --color-contact-hover: #e8e4db;
+    --color-auth-heading-accent: #ff3d00;
+    --color-auth-border: #e3dfd6;
+    --color-auth-link: #111111;
+    --color-auth-button-bg: #111111;
+    --color-auth-button-text: #ffc83d;
+    --color-auth-error: #c62828;
+    --color-wishlist-icon: #111111;
+    --color-progress: #ff3d00;
+    --color-image-text: #ffffff;
+    --color-footer-text: #c7c7c7;
+    --color-footer-icon: #c7c7c7;
+    --color-footer-subtle: #bdbdbd;
+    --color-hero-description: rgba(255, 255, 255, 0.9);
+    --color-hero-caption: rgba(255, 255, 255, 0.9);
+}
+
+/* =========================================================
+   الهيدر
+   ========================================================= */
+html[data-theme='black-friday'] .site-header__announcement-list svg {
+    color: currentColor;
+}
+
+html[data-theme='black-friday'] .site-header__copy-code {
+    color: var(--color-header-hover);
+}
+
+html[data-theme='black-friday'] :is(.site-header__brand, .site-header__brand-name span, .site-header__navigation a, .site-header__dropdown summary, .site-header__actions button, .site-header__actions a) {
+    color: var(--color-header-link);
+}
+
+html[data-theme='black-friday'] .site-header__dropdown ul {
+    background: var(--color-header-dropdown-bg);
+}
+
+html[data-theme='black-friday'] :is(.site-header__navigation a:hover, .site-header__dropdown summary:hover, .site-header__brand:hover, .site-header__actions button:hover, .site-header__actions a:hover) {
+    color: var(--color-header-hover);
+}
+
+html[data-theme='black-friday'] .site-header__navigation .site-header__sale {
+    color: var(--color-header-sale);
+}
+
+html[data-theme='black-friday'] .sf-btn--dark {
+    background: var(--color-button-bg);
+    color: var(--color-button-text);
+}
+
+/* أيقونات الهيدر فقط (الهيدر أسود)، وليس كل الصور */
+html[data-theme='black-friday'] :is(.site-header__actions a:not(.site-header__wishlist) img, .site-header__bag img) {
+    filter: invert(1);
+}
+
+html[data-theme='black-friday'] .site-header__wishlist img {
+    filter: none !important;
+}
+
+html[data-theme='black-friday'] :is(.product-card__discount, .product-card__new, .product-card__limited, .product-card__quick, .site-header__count) {
+    color: var(--color-text);
+}
+
+html[data-theme='black-friday'] .sf-btn--red {
+    color: var(--color-text);
+}
+
+html[data-theme='black-friday'] .hero__eyebrow {
+    color: var(--color-header-hover);
+}
+
+html[data-theme='black-friday'] .site-header :is(a, button, summary, input):focus-visible,
+html[data-theme='black-friday'] .footer a:focus-visible {
+    outline-color: var(--color-header-hover);
+}
+
+html[data-theme='black-friday'] :is(.footer__unavailable, .footer__unavailable small) {
+    color: var(--color-footer-subtle);
+}
+
+html[data-theme='black-friday'] :is(.hero, .promo .card, .proof, .proof__close, .proof__foot b, .tile, .sf-btn--ghost, .site-header__copy-status) {
+    color: var(--color-image-text);
+}
+
+html[data-theme='black-friday'] .site-header__search button {
+    background: var(--color-button-bg);
+    color: var(--color-button-text);
+}
+
+/* =========================================================
+   الفعاليات (Effects) - CSS فقط
+   ========================================================= */
+
+/* 1) شريط الإعلان: لمعة ذهبية تمر بشكل دوري */
+html[data-theme='black-friday'] .site-header__announcement {
+    position: relative;
+    overflow: hidden;
+}
+html[data-theme='black-friday'] .site-header__announcement::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+    transform: translateX(-100%);
+    animation: bf-shine 5s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* 2) رابط Sale في الهيدر: نبض خفيف */
+html[data-theme='black-friday'] .site-header__navigation .site-header__sale {
+    animation: bf-pulse 1.8s ease-in-out infinite;
+}
+
+/* 3) شارات الخصم: توهج */
+html[data-theme='black-friday'] .product-card__discount {
+    box-shadow: 0 0 8px rgba(255, 61, 0, 0.35);
+}
+
+/* 4) أزرار داكنة: لمعة عند المرور + رفع بسيط */
+html[data-theme='black-friday'] .sf-btn--dark {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+html[data-theme='black-friday'] .sf-btn--dark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 200, 61, 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.6s ease;
+    pointer-events: none;
+}
+html[data-theme='black-friday'] .sf-btn--dark:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(255, 200, 61, 0.35);
+}
+html[data-theme='black-friday'] .sf-btn--dark:hover::after {
+    transform: translateX(120%);
+}
+
+/* 5) كروت المنتجات: رفع وإطار ذهبي عند المرور */
+html[data-theme='black-friday'] .product-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+html[data-theme='black-friday'] .product-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-gold);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+}
+
+/* 6) خط ذهبي متحرك أسفل الهيدر */
+html[data-theme='black-friday'] .site-header::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-accent), var(--color-gold), transparent);
+    pointer-events: none;
+    animation: bf-line 4s linear infinite;
+}
+
+/* 7) جزيئات ذهبية خفيفة تتساقط على الصفحة (زينة، لا تعيق النقر) */
+html[data-theme='black-friday'] body::before {
+    content: '';
+    position: fixed;
+    inset: -180px 0 0;
+    z-index: 40;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 2px, transparent 3px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.6) 1px, transparent 2px),
+        radial-gradient(circle, rgba(255, 200, 61, 0.65) 1.5px, transparent 2.5px);
+    background-size: 180px 180px, 120px 180px, 240px 180px;
+    background-position: 0 0, 60px 70px, 30px 110px;
+    animation: bf-fall 18s linear infinite;
+}
+
+html[data-theme='black-friday'] body::after {
+    content: '❄';
+    position: fixed;
+    top: -40px;
+    left: 10%;
+    z-index: 40;
+    pointer-events: none;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 14px;
+    text-shadow:
+        22vw -20px rgba(255, 255, 255, 0.55),
+        46vw -80px rgba(255, 200, 61, 0.6),
+        72vw -40px rgba(255, 255, 255, 0.7);
+    animation: bf-snowflake 16s linear infinite;
+}
+
+/* =========================================================
+   Keyframes
+   ========================================================= */
+@keyframes bf-shine {
+    0%, 60% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+@keyframes bf-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+@keyframes bf-line {
+    0%, 100% { transform: scaleX(0.7); }
+    50% { transform: scaleX(1); }
+}
+@keyframes bf-fall {
+    from { transform: translateY(0); }
+    to { transform: translateY(180px); }
+}
+@keyframes bf-snowflake {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(18px, 55vh); }
+    100% { transform: translate(-8px, calc(100vh + 120px)); }
+}
+/* احترام من يفضّلون تقليل الحركة، وتخفيف الجزيئات على الموبايل */
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme='black-friday'] .site-header__announcement::after,
+    html[data-theme='black-friday'] .site-header__sale,
+    html[data-theme='black-friday'] .site-header::after,
+    html[data-theme='black-friday'] body::before,
+    html[data-theme='black-friday'] body::after,
+    html[data-theme='black-friday'] .sf-btn--dark,
+    html[data-theme='black-friday'] .sf-btn--dark::after,
+    html[data-theme='black-friday'] .product-card {
+        animation: none !important;
+        transition: none !important;
+    }
+    html[data-theme='black-friday'] body::before,
+    html[data-theme='black-friday'] body::after { display: none; }
+    html[data-theme='black-friday'] :is(.sf-btn--dark:hover, .product-card:hover) { transform: none; }
+    html[data-theme='black-friday'] .sf-btn--dark:hover::after { transform: translateX(-120%); }
+}
+@media (max-width: 640px) {
+    html[data-theme='black-friday'] body::before {
+        opacity: 0.25;
+    }
+    html[data-theme='black-friday'] body::after {
+        opacity: 0.5;
+        font-size: 11px;
+    }
+}

@@ -1,4 +1,5 @@
 export default {
+    themeCountdown: { title: 'Black Friday', shop: 'Shop now', day: 'd', hour: 'h', minute: 'm', second: 's', remaining: '{days} days, {hours} hours, {minutes} minutes, {seconds} seconds remaining' },
     contactMenu: { open: 'Contact us', whatsapp: 'WhatsApp' },
     announcementCode: { label: 'Code', copy: 'Copy code {code}', copied: 'Code copied', failed: 'Could not copy the code. Please copy it manually.' },
     pageTitles: { home: 'Home' },
